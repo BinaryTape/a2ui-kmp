@@ -121,16 +121,21 @@ for sample in "$root/samples"; do
     bundle="$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")"
     xcrun simctl install "$device" "$app"
     pid="$(xcrun simctl launch --terminate-running-process "$device" "$bundle" | awk '{print $NF}')"
-    # Simulator apps are host processes: a crash on start shows up as a missing process.
-    for _ in 1 2 3 4 5 6 7 8; do
+
+    # A cold CI simulator can keep the app process alive for a while before drawing its first
+    # frame. Poll the actual screen instead of failing after a fixed delay, but still fail as soon
+    # as the process exits. The UI test below has the same generous timeout for its first element.
+    started=$SECONDS
+    colours=1
+    while [ "$((SECONDS - started))" -lt 90 ]; do
         sleep 1
         ps -p "$pid" >/dev/null || { echo "Sample $name: the iOS app exited after launch" >&2; exit 1; }
-    done
-    xcrun simctl io "$device" screenshot "$sample/build/ios-launch.png" >/dev/null 2>&1
-    xcrun simctl terminate "$device" "$bundle"
-    # The app must have drawn its screen: a blank (one-colour) screenshot fails.
-    sips -s format bmp "$sample/build/ios-launch.png" --out "$sample/build/ios-launch.bmp" >/dev/null
-    colours="$(python3 - "$sample/build/ios-launch.bmp" <<'PY'
+        screenshot="$sample/build/ios-launch.png"
+        if ! xcrun simctl io "$device" screenshot "$screenshot" >/dev/null 2>&1 ||
+            ! sips -s format bmp "$screenshot" --out "$sample/build/ios-launch.bmp" >/dev/null; then
+            continue
+        fi
+        colours="$(python3 - "$sample/build/ios-launch.bmp" <<'PY'
 import struct, sys
 data = open(sys.argv[1], "rb").read()
 offset, bits = struct.unpack_from("<I", data, 10)[0], struct.unpack_from("<H", data, 28)[0]
@@ -138,7 +143,13 @@ size = bits // 8
 print(len({data[i:i + size] for i in range(offset, len(data) - size, size * 97)}))
 PY
 )"
-    [ "$colours" -gt 8 ] || { echo "Sample $name: the iOS screen is blank ($colours colours)" >&2; exit 1; }
+        [ "$colours" -gt 8 ] && break
+    done
+    xcrun simctl terminate "$device" "$bundle"
+    [ "$colours" -gt 8 ] || {
+        echo "Sample $name: the iOS screen stayed blank for 90 seconds ($colours colours)" >&2
+        exit 1
+    }
 
     echo "Sample $name: iOS UI test (presses Book on the Form tab)"
     results="$sample/build/ios-ui-test.xcresult"

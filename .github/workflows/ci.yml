@@ -154,6 +154,16 @@ jobs:
       - name: scripts/verify.sh ${{ matrix.phase }}-ios
         run: scripts/verify.sh ${{ matrix.phase }}-ios
 
+      - name: Upload iOS sample diagnostics
+        if: failure() && matrix.phase == 'samples'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-samples-${{ github.run_id }}
+          path: |
+            samples/build/ios-launch.png
+            samples/build/ios-ui-test.xcresult
+          if-no-files-found: warn
+
       - name: Save Kotlin/Native library caches
         if: github.ref == 'refs/heads/main' && steps.konan.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
