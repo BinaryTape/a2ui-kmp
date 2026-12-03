@@ -4,7 +4,7 @@
 a2ui = "1.0.0-alpha03"
 # material3-a2ui needs Compose Multiplatform 1.13, which needs Kotlin 2.4 (a2ui-kmp's README, "Requirements").
 kotlin = "2.4.0"
-composeMultiplatform = "1.13.0-beta01"
+composeMultiplatform = "1.13.0"
 kotlinxCoroutines = "1.10.2"
 
 [libraries]
