@@ -22,7 +22,8 @@ What changes for an app moving from 1.0.0-alpha02 (the same on every platform):
   - `A2uiProperty.dynamicValue` is `dynamicAny`; `nested` and `nestedList` are `nestedObject` and
     `nestedObjectList`.
 - `A2uiOpenUrlFunction` opens only http, https, mailto and tel URLs. For any other scheme, a URL
-  without a scheme or one with control characters it throws `A2uiRuntimeException`.
+  without a scheme or one with control characters it throws `A2uiRuntimeException`. The basic
+  catalog's `openUrl` does not use these rules in alpha03: it only rejects an empty URL.
 - The basic catalog's components no longer crash when the data behind a required binding goes away
   while their content is still animating out: they draw nothing instead.
 - A new package, `compose-ui-tooling-preview`: `A2uiPreviewParameterProvider` and
@@ -139,20 +140,20 @@ Files:
   `PreviewParameterProvider` (`ui-tooling-preview` 1.12.2), so it needs what `compose-ui` needs
   (Kotlin 2.3, Compose Multiplatform 1.12). On Android it resolves to Google's
   `androidx.a2ui.compose:compose-ui-tooling-preview`.
-- Opening URLs on desktop and iOS is limited to what A2UI allows. An agent can ask the app to open a
-  URL (`openUrl`). On Android, Google's code hands it to the system as a link from an untrusted
-  source, which only apps that accept such links (browsers, mail, phone) can open. Desktop and iOS
-  have no such filter: the URL went straight to the default browser (desktop) or to
-  `UIApplication` (iOS), so on desktop an agent could have a local `file:` URL opened, for example.
-  Now:
-  - The basic catalog's `openUrl` checks each URL with upstream's own `A2uiOpenUrlFunction`, so its
-    alpha03 rules apply: http, https, mailto and tel, in any letter case, are opened; any other
-    scheme, a URL without a scheme, an empty URL or one with control characters fails with
-    `A2uiRuntimeException`, and `Functions.openUrl` is not called. This is a second hand-made
-    overlay, of `A2uiBasicCatalogV1FunctionDefaults.kt`; upstream's alpha03 basic catalog only rejects
-    an empty URL (see "Known differences").
-  - Our `Context()` opens only those same URLs, also when `Functions.openUrl` is called directly;
-    for any other it throws `ActivityNotFoundException`, as Android does for an intent no app handles.
+- The default URL opener on desktop and iOS opens only what A2UI allows. An agent can ask the app to
+  open a URL (`openUrl`). The basic catalog hands the URL to the app's `Functions.openUrl`, or, with
+  `A2uiBasicCatalogV1.Functions(context)`, to the default opener. On Android the default opener
+  hands it to the system as a link from an untrusted source, which only apps that accept such links
+  (browsers, mail, phone) can open: a `file:` URL, `javascript:` or a URL without a scheme fails.
+  Our default opener on desktop and iOS had no such filter: the URL went straight to the default
+  browser (desktop) or to `UIApplication` (iOS), so on desktop an agent could have a local `file:`
+  URL opened, for example. Now:
+  - If your app uses the default opener (`Context()`), it opens only http, https, mailto and tel URLs
+    (in any letter case) without control characters, the rules of upstream's `A2uiOpenUrlFunction`.
+    Any other URL fails with `ActivityNotFoundException`, as an intent no app handles does on
+    Android, and nothing is opened.
+  - If your app has its own `Functions.openUrl`, nothing changes: as on Android, it gets every URL
+    that is not empty, unchanged, and decides what to open.
   - On desktop, URLs that A2UI allows but `java.net.URI` rejects, such as `https://example.com/a b`
     or `tel:+1 555 0123`, are percent-encoded before they are opened instead of failing.
 - material3-a2ui is built with Compose Multiplatform 1.13.0, the stable release (Google's material3
@@ -170,20 +171,20 @@ Files:
 | a2ui-model | 70 | 20 | 50 | 0 | 0 | 70/70 (100.0%) |
 | a2ui-engine | 16 | 11 | 5 | 0 | 0 | 16/16 (100.0%) |
 | compose-runtime | 13 | 8 | 5 | 0 | 0 | 13/13 (100.0%) |
-| compose-ui | 5 | 2 | 2 | 1 | 0 | 5/5 (100.0%) |
+| compose-ui | 5 | 2 | 3 | 0 | 0 | 5/5 (100.0%) |
 | compose-ui-testing | 4 | 3 | 1 | 0 | 0 | 4/4 (100.0%) |
 | compose-ui-tooling-preview | 1 | 1 | 0 | 0 | 0 | 1/1 (100.0%) |
 | material3-a2ui | 83 | 78 | 4 | 1 | 0 | 83/83 (100.0%) |
-| **Total** | **192** | **123** | **67** | **2** | **0** | **192/192 (100.0%)** |
+| **Total** | **192** | **123** | **68** | **1** | **0** | **192/192 (100.0%)** |
 
 Generated overlays by rule (a file can have several):
 
 - `class-java-simple-name`: 1
 - `compose-imports`: 4
-- `jvm-default-imports`: 7
+- `jvm-default-imports`: 8
 - `kotlin-jvm-imports`: 50
 - `locale-constants`: 5
-- `platform-imports`: 19
+- `platform-imports`: 20
 - `platform-locale`: 1
 
 Our adapter code (`a2ui-compat`, in `target/a2ui-kmp`), which the overlays import, maintained by us (and data our
@@ -201,9 +202,7 @@ In the modules, besides overlays:
 ### Verified
 
 - Upstream unit tests on desktop (JDK 21), unchanged: a2ui-model 531, a2ui-engine 240,
-  compose-runtime 258, compose-ui 384, all passing, with the hand-made `openUrl` overlay in
-  compose-ui (its test that the basic catalog's `openUrl` gives what `A2uiOpenUrlFunction` gives
-  passes).
+  compose-runtime 258, compose-ui 384, all passing.
 - Compiles for iosArm64 and iosSimulatorArm64. The upstream tests are JVM-only and do not run on iOS.
 - Upstream's instrumented tests run unchanged on desktop with Compose Multiplatform's
   `runComposeUiTest` (`tests/android-test-stand-ins`): 529 of material3-a2ui's (with Compose
@@ -222,18 +221,16 @@ In the modules, besides overlays:
   catalog schemas), and new:
   - compose-ui-tooling-preview resolves on every platform and its `A2uiPreviewParameterProvider`
     names the surfaces it is given.
-  - The basic catalog's `openUrl` with ten URLs (http, https, an upper-case `HTTPS:` scheme, mailto,
-    tel, `file:`, `javascript:`, no scheme, a line break, empty): which reach the platform and in
-    what form, against the results of the official artifacts on the emulator.
+  - The basic catalog's `openUrl`, against the official artifacts on the emulator: with the app's own
+    `Functions.openUrl`, ten URLs (http, https, an upper-case `HTTPS:` scheme, mailto, tel, `file:`,
+    `javascript:`, no scheme, a line break, empty) reach it exactly as on Android; with the default
+    opener, `file:`, `javascript:` and a URL without a scheme fail on every platform.
 - The sample app builds and runs on desktop (its UI test) and on the iOS simulator (iPhone 18 Pro,
   iOS 27.0, Xcode 27.2; its UI test presses Book on the Form tab), with Compose Multiplatform 1.13.0.
 - Known differences from Android, each pinned to its exact result in the tests:
-  - The basic catalog's `openUrl` (`A2uiBasicCatalogV1.Functions`): on Android, alpha03 only
-    rejects an empty URL and hands every other URL to the system as a browsable link, scheme in
-    lower case. On desktop and iOS a URL with a scheme other than http, https, mailto or tel, without
-    a scheme, or with control characters fails with `A2uiRuntimeException` and never reaches
-    `Functions.openUrl`. A custom `Functions.openUrl` for other schemes (say `myapp:`) therefore
-    works on Android only.
+  - The default URL opener: on Android, what it opens depends on the apps installed, and a `file:`
+    URL fails with `FileUriExposedException`. On desktop and iOS it opens http, https, mailto and tel
+    URLs only, and any other URL, `file:` included, fails with `ActivityNotFoundException`.
   - Desktop uses the JDK's date formatter: `S`, five-letter `E`/`L`/`M`, `ZZZZ`/`ZZZZZ` differ, and
     `b`, `B` and `c` throw.
   - iOS names UTC "Greenwich Mean Time" for `zzzz`; Android says "Coordinated Universal Time".
