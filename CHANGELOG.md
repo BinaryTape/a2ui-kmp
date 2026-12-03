@@ -154,8 +154,17 @@ Files:
     Android, and nothing is opened.
   - If your app has its own `Functions.openUrl`, nothing changes: as on Android, it gets every URL
     that is not empty, unchanged, and decides what to open.
-  - On desktop, URLs that A2UI allows but `java.net.URI` rejects, such as `https://example.com/a b`
-    or `tel:+1 555 0123`, are percent-encoded before they are opened instead of failing.
+  - Before the default opener opens a URL, the characters that `java.net.URI` (desktop) and NSURL
+    before iOS 17 reject in its path, query or fragment are percent-encoded (UTF-8), as browsers
+    do: spaces of every kind (a non-breaking space too), `"<>\^`{|}`, `[` and `]` outside an IPv6
+    host, a `%` that does not start an escape, and every `#` after the first; on iOS also other
+    non-ASCII characters. So `https://example.com/a b` or `tel:+1 555 0123` opens instead of
+    failing. The host is never percent-encoded: on desktop a non-ASCII host is written in ASCII
+    (`bücher.example` as `xn--bcher-kva.example`), as NSURL does itself from iOS 17. A URL that needs
+    none of this is opened exactly as given.
+  - A URL the platform still cannot open fails with `ActivityNotFoundException` too, like a URL A2UI
+    does not allow: on both, a host with a space or a port that is not a number; on desktop also
+    nothing after the scheme (`https://`, `mailto:`) or a malformed IPv6 host.
 - material3-a2ui is built with Compose Multiplatform 1.13.0, the stable release (Google's material3
   1.5.0 on Android), instead of 1.13.0-beta01 (#15). It still needs Kotlin 2.4. The sample app uses
   it too.
@@ -190,10 +199,10 @@ Generated overlays by rule (a file can have several):
 Our adapter code (`a2ui-compat`, in `target/a2ui-kmp`), which the overlays import, maintained by us (and data our
 scripts generate or record, not edited by hand):
 
-- commonMain: 27 files, 2219 lines (+ 4 data files, 2272 lines)
-- desktopMain: 13 files, 270 lines
-- iosMain: 14 files, 658 lines
-- total: 54 files, 3147 lines (+ 4 data files, 2272 lines)
+- commonMain: 28 files, 2288 lines (+ 4 data files, 2272 lines)
+- desktopMain: 13 files, 286 lines
+- iosMain: 14 files, 669 lines
+- total: 55 files, 3243 lines (+ 4 data files, 2272 lines)
 
 In the modules, besides overlays:
 
@@ -210,10 +219,13 @@ In the modules, besides overlays:
   pass, as do material3-a2ui's 36 and compose-ui-testing's 6 unit tests. As in alpha02, four
   material3-a2ui tests that press Android's back key are skipped, and four that use
   `StateRestorationTester` are excluded by name.
-- `a2ui-compat` tests on desktop (11) and the iOS simulator (9): which URLs `Context` opens (http,
+- `a2ui-compat` tests on desktop (21) and the iOS simulator (20): which URLs `Context` opens (http,
   https, mailto and tel in any case; not `file:`, `javascript:`, other schemes, URLs without a
-  scheme or with control characters), desktop's encoding of URLs for `java.net.URI`, and the fair
-  lock.
+  scheme or with control characters); the encoding of URLs (brackets in path, query and fragment,
+  IPv6 hosts, non-breaking and ideographic spaces, Unicode controls, stray `%` and `#`, URLs already
+  encoded or valid left byte for byte); that 25 tricky URLs A2UI allows all become a
+  `java.net.URI` on desktop and an NSURL on iOS; non-ASCII hosts; that URLs the platform cannot
+  represent fail with `ActivityNotFoundException`; and the fair lock.
 - `tests/integration`, from the published artifacts only, both runs (`minimum`: the six packages of
   `target/a2ui-kmp` with Kotlin 2.3.21; `all`: every package with Kotlin 2.4.0), on desktop, Android
   local JVM, iOS simulator and an Android 15 emulator (API 35, official artifacts): all of alpha02's
@@ -221,6 +233,7 @@ In the modules, besides overlays:
   catalog schemas), and new:
   - compose-ui-tooling-preview resolves on every platform and its `A2uiPreviewParameterProvider`
     names the surfaces it is given.
+  - `A2uiOpenUrlFunction`'s alpha03 rules, in both runs: ten URLs give the same result everywhere.
   - The basic catalog's `openUrl`, against the official artifacts on the emulator: with the app's own
     `Functions.openUrl`, ten URLs (http, https, an upper-case `HTTPS:` scheme, mailto, tel, `file:`,
     `javascript:`, no scheme, a line break, empty) reach it exactly as on Android; with the default
