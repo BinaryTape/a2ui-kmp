@@ -159,12 +159,14 @@ Files:
     do: spaces of every kind (a non-breaking space too), `"<>\^`{|}`, `[` and `]` outside an IPv6
     host, a `%` that does not start an escape, and every `#` after the first; on iOS also other
     non-ASCII characters. So `https://example.com/a b` or `tel:+1 555 0123` opens instead of
-    failing. The host is never percent-encoded: on desktop a non-ASCII host is written in ASCII
-    (`bücher.example` as `xn--bcher-kva.example`), as NSURL does itself from iOS 17. A URL that needs
-    none of this is opened exactly as given.
+    failing. The host is never changed: a non-ASCII host (`straße.example`) or one with `_` is
+    passed on as it is, and the system that opens the URL resolves it (desktop hands
+    `java.net.URI`'s string to the OS; NSURL from iOS 17 writes such a host in ASCII by IDNA2008).
+    A URL that needs none of this is opened exactly as given.
   - A URL the platform still cannot open fails with `ActivityNotFoundException` too, like a URL A2UI
     does not allow: on both, a host with a space or a port that is not a number; on desktop also
-    nothing after the scheme (`https://`, `mailto:`) or a malformed IPv6 host.
+    an empty host (`https://`, `https:///path`), nothing after the scheme (`mailto:`) or a malformed
+    IPv6 host.
 - material3-a2ui is built with Compose Multiplatform 1.13.0, the stable release (Google's material3
   1.5.0 on Android), instead of 1.13.0-beta01 (#15). It still needs Kotlin 2.4. The sample app uses
   it too.
@@ -200,9 +202,9 @@ Our adapter code (`a2ui-compat`, in `target/a2ui-kmp`), which the overlays impor
 scripts generate or record, not edited by hand):
 
 - commonMain: 28 files, 2288 lines (+ 4 data files, 2272 lines)
-- desktopMain: 13 files, 286 lines
+- desktopMain: 13 files, 285 lines
 - iosMain: 14 files, 669 lines
-- total: 55 files, 3243 lines (+ 4 data files, 2272 lines)
+- total: 55 files, 3242 lines (+ 4 data files, 2272 lines)
 
 In the modules, besides overlays:
 
@@ -224,7 +226,8 @@ In the modules, besides overlays:
   scheme or with control characters); the encoding of URLs (brackets in path, query and fragment,
   IPv6 hosts, non-breaking and ideographic spaces, Unicode controls, stray `%` and `#`, URLs already
   encoded or valid left byte for byte); that 25 tricky URLs A2UI allows all become a
-  `java.net.URI` on desktop and an NSURL on iOS; non-ASCII hosts; that URLs the platform cannot
+  `java.net.URI` on desktop and an NSURL on iOS; hosts with `ß`, other non-ASCII letters or `_`
+  passed on unchanged (desktop) and as IDNA2008 (NSURL); that URLs the platform cannot
   represent fail with `ActivityNotFoundException`; and the fair lock.
 - `tests/integration`, from the published artifacts only, both runs (`minimum`: the six packages of
   `target/a2ui-kmp` with Kotlin 2.3.21; `all`: every package with Kotlin 2.4.0), on desktop, Android
