@@ -74,8 +74,16 @@ artifacts require what README's "Requirements" table says (`scripts/check-requir
 upstream's tests on desktop and ours on the iOS simulator, runs `tests/integration` twice
 (`minimum`: the six packages with the Kotlin they require; `all`: every package) on desktop, the
 Android host, the iOS simulator and, if one is connected, an Android device or emulator, and builds
-and starts the sample app on desktop and the iOS simulator (`scripts/verify-samples.sh`). Each phase
-also runs on its own, after `publish`: `scripts/verify.sh integration`, for example.
+and starts the sample app on desktop, the iOS simulator and that Android device
+(`scripts/verify-samples.sh`). Each phase also runs on its own, after `publish`:
+`scripts/verify.sh integration`, for example.
+
+The sample's UI test on each platform presses Book on the Form tab and saves a screenshot to
+`samples/build/` (`desktop-form.png`, `ios-form.png`, `android-form.png`). With all three,
+`scripts/smoke-image.java` puts them side by side in `samples/build/smoke.png`, the picture at the
+top of each release's notes. `scripts/verify-samples.sh central` makes it from the packages on
+Maven Central instead; `java scripts/smoke-image.java <output.png> <screenshot.png>...` runs it on
+any screenshots.
 
 To use a local build from another project, add `maven { url = uri("<a2ui-kmp>/build/repo") }`
 to its repositories, before the others. The sample app takes it as `-Pa2uiRepo=<repository>`.
@@ -107,8 +115,10 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull request
 checks verify the upstream copy, generated overlays and changelog. The publish job builds both
 packages into `build/repo` and checks their requirements. The iOS upstream, integration and sample
 checks run in parallel on macOS using those artifacts. Two Linux jobs run alongside them. One runs
-the desktop and Android host checks, and the other runs the Android emulator tests. The integration
-checks run in both the minimum and all package configurations.
+the desktop and Android host checks, and the other runs the Android emulator tests, the sample's
+among them. The integration checks run in both the minimum and all package configurations. The
+sample's screenshots of the Form tab are uploaded from every run as `form-screenshot-ios`,
+`form-screenshot-desktop` and `form-screenshot-android`.
 
 Changes to Markdown or documentation images only run the quick checks, unless they change the
 README requirements table. Each Gradle build publishes a Build Scan linked from the job summary.
@@ -117,5 +127,7 @@ To release, set `a2uiKmp` in `gradle/libs.versions.toml`, finish its `CHANGELOG.
 entry, and push tag `v<version>`. `.github/workflows/release.yml` checks that the tag, the version
 and the changelog entry agree, runs CI on the tagged commit, and only then uploads the signed
 artifacts to Maven Central, from `target/a2ui-kmp` and then from `target/material3-a2ui-kmp`, and creates a
-draft GitHub release with the changelog entry as notes. A maintainer then releases both uploads in
-the [Central Portal](https://central.sonatype.com/publishing/deployments) and publishes the draft.
+draft GitHub release with the changelog entry as notes. Above them is `smoke.png`, attached to the
+release: that CI run's three Form screenshots side by side (if one is missing, the release stops
+before uploading anything). The image shows once the draft is published. A maintainer then
+releases both uploads in the [Central Portal](https://central.sonatype.com/publishing/deployments) and publishes the draft.

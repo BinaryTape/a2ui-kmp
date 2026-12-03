@@ -1,27 +1,39 @@
 #!/usr/bin/env bash
 # Builds and checks the sample app in samples/ the way a customer's app would use a2ui-kmp: from a
-# Maven repository (by default build/repo, where verify.sh publishes), never from our sources.
-#   desktop  compile, and the sample's UI test (it clicks through the screen)
+# Maven repository (by default build/repo, where verify.sh publishes; "central" for Maven Central),
+# never from our sources. Each platform's UI test presses Book on the Form tab and leaves its
+# screenshot in samples/build/ (<platform>-form.png); with every platform, they are also put side by
+# side in samples/build/smoke.png (scripts/smoke-image.java), the picture in the release notes.
+#   desktop  compile, and the sample's UI test (it clicks through every tab; desktop-form.png)
 #   iOS      link the framework, build the Xcode app for the simulator, install and launch it, and
 #            check that it is still running after a few seconds (screenshot in
-#            samples/build/ios-launch.png); then its UI test presses Book on the Form tab
-#            (screenshot in samples/build/ios-form.png)
+#            samples/build/ios-launch.png); then its UI test (ios-form.png)
+#   android  the Android app's UI test on the connected device or emulator (android-form.png); with
+#            all, only if one is connected (adb). Several connected: choose one with ANDROID_SERIAL.
 #
-#   scripts/verify-samples.sh [--platform all|desktop|ios] [maven repository]
+#   scripts/verify-samples.sh [--platform all|desktop|ios|android] [maven repository|central]
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 platform="all"
 if [ "${1:-}" = "--platform" ]; then
     platform="${2:-}"
     case "$platform" in
-        all|desktop|ios) ;;
-        *) echo "Unknown platform: $platform (expected all, desktop, or ios)" >&2; exit 1 ;;
+        all|desktop|ios|android) ;;
+        *) echo "Unknown platform: $platform (expected all, desktop, ios, or android)" >&2; exit 1 ;;
     esac
     shift 2
 fi
-repo="$(cd "${1:-$root/build/repo}" && pwd)"
 # The samples' settings and their Xcode build phase read the repository from this property.
-export ORG_GRADLE_PROJECT_a2uiRepo="$repo"
+if [ "${1:-}" = central ]; then
+    unset ORG_GRADLE_PROJECT_a2uiRepo
+    echo "Using the a2ui-kmp packages on Maven Central"
+else
+    repo="$(cd "${1:-$root/build/repo}" && pwd)"
+    export ORG_GRADLE_PROJECT_a2uiRepo="$repo"
+fi
+# The sample has an Android app: use ANDROID_HOME, ANDROID_SDK_ROOT, or the default macOS SDK location.
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+PATH="$PATH:$ANDROID_HOME/platform-tools"
 
 # The sample names the a2ui-kmp version a customer would use; it must be the version being built,
 # so the sample (and the README that quotes it) never falls behind.
@@ -34,16 +46,46 @@ for catalog in "$root/samples/gradle/libs.versions.toml"; do
     fi
 done
 
-if [ "$platform" = "desktop" ]; then
+# The Android app's UI test, on the connected device. It saves its screenshot with TestStorage, which
+# the connected test task copies to a folder per device.
+android_test() {
+    local sample="$1" name output count
+    name="$(basename "$sample")"
+    [ -d "$ANDROID_HOME" ] || { echo "Android SDK not found: set ANDROID_HOME" >&2; exit 1; }
+    echo "Sample $name: Android UI test (presses Book on the Form tab)"
+    output="$sample/androidApp/build/outputs/connected_android_test_additional_output"
+    rm -rf "$output" "$sample/build/android-form.png"
+    (cd "$sample" && ./gradlew --quiet --refresh-dependencies :androidApp:connectedDebugAndroidTest)
+    count="$(find "$output" -name android-form.png | wc -l | tr -d ' ')"
+    [ "$count" = 1 ] || {
+        echo "Sample $name: expected one android-form.png from one device, found $count (set ANDROID_SERIAL)" >&2
+        exit 1
+    }
+    mkdir -p "$sample/build"
+    find "$output" -name android-form.png -exec cp {} "$sample/build/android-form.png" \;
+}
+
+# desktop-form.png next to the other platforms' screenshots.
+copy_desktop_screenshot() {
+    mkdir -p "$1/build"
+    cp "$1/composeApp/build/screenshots/desktop-form.png" "$1/build/desktop-form.png"
+}
+
+if [ "$platform" = "desktop" ] || [ "$platform" = "android" ]; then
     samples=()
     for sample in "$root/samples"; do
         name="$(basename "$sample")"
         samples+=("$name")
-        echo "Sample $name: desktop"
-        (cd "$sample" && ./gradlew --quiet --refresh-dependencies \
-            :composeApp:compileKotlinDesktop :composeApp:desktopTest)
+        if [ "$platform" = "android" ]; then
+            android_test "$sample"
+        else
+            echo "Sample $name: desktop"
+            (cd "$sample" && ./gradlew --quiet --refresh-dependencies \
+                :composeApp:compileKotlinDesktop :composeApp:desktopTest)
+            copy_desktop_screenshot "$sample"
+        fi
     done
-    echo "All samples passed on desktop: ${samples[*]}"
+    echo "All samples passed on $platform: ${samples[*]}"
     exit 0
 fi
 
@@ -111,6 +153,7 @@ for sample in "$root/samples"; do
         echo "Sample $name: desktop and iOS framework"
         (cd "$sample" && ./gradlew --quiet --refresh-dependencies \
             :composeApp:compileKotlinDesktop :composeApp:desktopTest :composeApp:linkDebugFrameworkIosSimulatorArm64)
+        copy_desktop_screenshot "$sample"
     fi
 
     echo "Sample $name: Xcode app on the simulator"
@@ -153,6 +196,7 @@ PY
 
     echo "Sample $name: iOS UI test (presses Book on the Form tab)"
     results="$sample/build/ios-ui-test.xcresult"
+    rm -f "$sample/build/ios-form.png"
     export TEST_RUNNER_A2UI_SCREENSHOT_DIR="$sample/build"
     if ! on_simulator -quiet -project "$sample/iosApp/iosApp.xcodeproj" -scheme iosApp -configuration Debug \
         -derivedDataPath "$derived" -resultBundlePath "$results" CODE_SIGNING_ALLOWED=NO test-without-building; then
@@ -163,6 +207,17 @@ for failure in json.load(sys.stdin).get("testFailures", []):
     print(failure.get("testName"), failure.get("failureText"), sep=": ", file=sys.stderr)
 ' || true
         exit 1
+    fi
+
+    if [ "$platform" = "all" ]; then
+        if adb get-state >/dev/null 2>&1; then
+            android_test "$sample"
+            echo "Sample $name: the Form tab on iOS, desktop and Android, side by side"
+            java "$root/scripts/smoke-image.java" "$sample/build/smoke.png" \
+                "$sample/build/ios-form.png" "$sample/build/desktop-form.png" "$sample/build/android-form.png"
+        else
+            echo "No Android device connected: skipping the Android app's UI test."
+        fi
     fi
 done
 echo "All samples passed ($platform): ${samples[*]}"

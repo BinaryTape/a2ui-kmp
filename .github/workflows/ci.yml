@@ -4,6 +4,8 @@
 # host tests run on Linux, alongside the Android emulator. Integration checks both the minimum and
 # all package configurations. Changes to Markdown or docs images skip the builds unless the README
 # requirements table changed.
+# The sample app's UI test on iOS, desktop and Android each upload their screenshot of the Form tab
+# (form-screenshot-ios, -desktop, -android), which release.yml puts side by side in the release notes.
 # release.yml runs this workflow on the tagged commit, always in full, before it uploads anything.
 name: CI
 
@@ -154,6 +156,17 @@ jobs:
       - name: scripts/verify.sh ${{ matrix.phase }}-ios
         run: scripts/verify.sh ${{ matrix.phase }}-ios
 
+      # Missing after a passing run is an error; after a failure, the test may not have got that far.
+      - name: Upload the iOS sample's screenshot
+        if: ${{ !cancelled() && matrix.phase == 'samples' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: form-screenshot-ios
+          path: samples/build/ios-form.png
+          # A re-run of the job replaces the earlier attempt's.
+          overwrite: true
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+
       - name: Upload iOS sample diagnostics
         if: failure() && matrix.phase == 'samples'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -197,12 +210,22 @@ jobs:
       - name: Run upstream, integration, and sample JVM/Android host tests
         run: scripts/verify.sh upstream-tests-jvm integration-jvm samples-jvm
 
+      - name: Upload the desktop sample's screenshot
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: form-screenshot-desktop
+          path: samples/build/desktop-form.png
+          # A re-run of the job replaces the earlier attempt's.
+          overwrite: true
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
+
   android-device:
     name: Android device (emulator)
     needs: publish
-    # Has the android-37.1 platform tests/integration compiles against.
+    # Has the android-37.1 platform tests/integration and the sample app compile against.
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -241,6 +264,17 @@ jobs:
           script: |
             ./gradlew --quiet -p tests/integration -Pa2uiIntegration=minimum connectedAndroidDeviceTest
             ./gradlew --quiet -p tests/integration -Pa2uiIntegration=all connectedAndroidDeviceTest
+            scripts/verify.sh samples-android
+
+      - name: Upload the Android sample's screenshot
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: form-screenshot-android
+          path: samples/build/android-form.png
+          # A re-run of the job replaces the earlier attempt's.
+          overwrite: true
+          if-no-files-found: ${{ job.status == 'success' && 'error' || 'warn' }}
 
   # The one check to require on main. Skipped jobs (a docs-only change) report no check under their
   # matrix names, so requiring those would wait for ever; this passes only if every job passed, or,
