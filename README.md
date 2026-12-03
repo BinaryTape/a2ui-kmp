@@ -9,12 +9,12 @@ Sponsored by [LittlePress.AI](https://littlepress.ai). Not affiliated with Googl
 
 ## Versions
 
-These artifacts implement A2UI protocol `v0.9` and also accept `v0.9.1` messages. `1.0.0-alpha02`
+These artifacts implement A2UI protocol `v0.9` and also accept `v0.9.1` messages. `1.0.0-alpha03`
 is the AndroidX library version, not the protocol version; it does not imply support for A2UI
 protocol `v1.0`.
 
 Versions match [Google's releases](https://developer.android.com/jetpack/androidx/releases/a2ui):
-`1.0.0-alpha02` is built from Google's `1.0.0-alpha02` (see [source/UPSTREAM](source/UPSTREAM) and
+`1.0.0-alpha03` is built from Google's `1.0.0-alpha03` (see [source/UPSTREAM](source/UPSTREAM) and
 [CHANGELOG.md](CHANGELOG.md)). We will keep following them until Google publishes A2UI for
 Kotlin Multiplatform itself. The API is Google's, in the same `androidx.a2ui.*` packages; common
 code differs from Android code in two places only (see [Platforms](#platforms)).
@@ -26,7 +26,7 @@ Add the artifacts to your version catalog, with the Google and Maven Central rep
 ```toml
 # gradle/libs.versions.toml
 [versions]
-a2ui = "1.0.0-alpha02"
+a2ui = "1.0.0-alpha03"
 
 [libraries]
 a2ui-material3-kmp = { module = "ai.littlepress.a2ui:material3-a2ui", version.ref = "a2ui" }
@@ -110,9 +110,10 @@ than its own. These are the versions each package is built and tested with:
   `compose-ui-tooling-preview`: Kotlin 2.3 and Compose Multiplatform 1.12.
 - `material3-a2ui`: Kotlin 2.4 and Compose Multiplatform 1.13, because upstream uses Material 3
   APIs that Compose Multiplatform has only from 1.13.
-- Android, as the official artifacts require: compileSdk 37.1 (37 for `a2ui-model` and
-  `a2ui-engine`); from `compose-runtime` up, Jetpack Compose 1.13.0-alpha03, and for
-  `material3-a2ui` also Material 3 1.5.0-alpha28.
+- Android, as the official artifacts require: compileSdk 37.1 and Android Gradle Plugin 9.3.1
+  (compileSdk 37 and Android Gradle Plugin 9.1.0 for `a2ui-model` and `a2ui-engine`); from
+  `compose-runtime` up, Jetpack Compose 1.13.0-alpha03, and for `material3-a2ui` also Material 3
+  1.5.0-alpha28.
 
 <!-- requirements:start (scripts/check-requirements.py) -->
 | Package | Built with Kotlin | iOS: Kotlin that can read it (klib ABI) | kotlin-stdlib required | Compose required (desktop, iOS) | Integration test (tests/integration) | Android |
