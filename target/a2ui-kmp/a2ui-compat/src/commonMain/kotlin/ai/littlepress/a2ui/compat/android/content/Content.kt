@@ -11,7 +11,8 @@ import ai.littlepress.a2ui.compat.android.net.Uri
  * control characters (see [isOpenableUrl]). On Android, upstream's intent only reaches activities
  * that accept links from untrusted sources (CATEGORY_BROWSABLE); here nothing filters what the
  * platform does with a URL, so any other URL fails with [ActivityNotFoundException], as an intent
- * that no activity handles does on Android.
+ * that no activity handles does on Android. So does a URL the platform cannot represent (see
+ * [isPlatformUrl]), such as "https://" on desktop or a host with a space.
  *
  * It is not android.content.Context: on Android, common code cannot pass it to the official
  * artifacts, so call APIs that take a Context from Android code there.
@@ -23,13 +24,19 @@ public open class Context {
     public open fun startActivity(intent: Intent) {
         require(intent.action == Intent.ACTION_VIEW) { "Only ACTION_VIEW intents are supported: ${intent.action}" }
         val url = requireNotNull(intent.data) { "ACTION_VIEW intent without a URL" }.toString()
-        if (!isOpenableUrl(url)) throw ActivityNotFoundException("No activity found to handle $intent")
+        if (!isOpenableUrl(url) || !isPlatformUrl(url)) throw ActivityNotFoundException("No activity found to handle $intent")
         openUrl(url)
     }
 }
 
-/** Opens [url] with the platform. */
+/** Opens [url] with the platform; [isPlatformUrl] is true for it. */
 internal expect fun openUrl(url: String)
+
+/**
+ * Whether the platform can open [url] as a URL: desktop as a java.net.URI with a host if it has an
+ * authority, iOS as an NSURL (both after [encodeUrl]).
+ */
+internal expect fun isPlatformUrl(url: String): Boolean
 
 /**
  * Whether [url] is one that upstream's `A2uiOpenUrlFunction` (a2ui-model, 1.0.0-alpha03) opens,

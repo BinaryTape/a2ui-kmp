@@ -2,29 +2,44 @@ package ai.littlepress.a2ui.compat.android.content
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 /** Desktop opens URLs with java.net.URI, which is stricter than Android's Uri.parse. */
 class ToUriTest {
     @Test
-    fun keepsValidUrls() {
+    fun validUrlsStayByteIdentical() {
         for (url in listOf(
             "https://example.com/path?query=1#fragment",
             "https://example.com/a%20b",
-            "mailto:someone@example.com",
-            "tel:+15555550123",
             "https://example.com/café",
+            "https://[::1]:8080/a",
+            "mailto:someone@example.com",
         )) {
             assertEquals(url, toUri(url).toString())
         }
     }
 
     @Test
-    fun encodesWhatJavaNetUriRejects() {
-        assertEquals("https://example.com/a%20b?q=%7Bx%7D%7Cy", toUri("https://example.com/a b?q={x}|y").toString())
-        assertEquals("mailto:someone@example.com?subject=hi%20there", toUri("mailto:someone@example.com?subject=hi there").toString())
-        assertEquals("tel:+1%20555%20555%200123", toUri("tel:+1 555 555 0123").toString())
-        assertEquals("https://example.com/100%25", toUri("https://example.com/100%").toString())
-        assertEquals("https://example.com/%22%3C%3E%5C%5E%60", toUri("https://example.com/\"<>\\^`").toString())
-        assertEquals("https://example.com/#a%23b", toUri("https://example.com/#a#b").toString())
+    fun encodesPathQueryAndFragment() {
+        assertEquals("https://example.com/a%5Bb%5D?q=%5B1%5D#%5Bx%5D", toUri("https://example.com/a[b]?q=[1]#[x]").toString())
+        val ipv6 = toUri("https://[::1]:8080/a[b]")!!
+        assertEquals("https://[::1]:8080/a%5Bb%5D", ipv6.toString())
+        assertEquals("[::1]", ipv6.host)
+        assertEquals("https://example.com/a%C2%A0b%E3%80%80c", toUri("https://example.com/a b　c").toString())
+    }
+
+    @Test
+    fun writesANonAsciiHostInAscii() {
+        val uri = toUri("https://bücher.example/a b")!!
+        assertEquals("https://xn--bcher-kva.example/a%20b", uri.toString())
+        assertEquals("xn--bcher-kva.example", uri.host)
+        assertEquals("https://user@xn--bcher-kva.example:8080/", toUri("https://user@bücher.example:8080/").toString())
+    }
+
+    @Test
+    fun notAUrlOnDesktop() {
+        for (url in listOf("https://", "mailto:", "tel:", "http://exa mple.com", "https://example.com:notaport/", "https://[zz]/")) {
+            assertNull(toUri(url), url)
+        }
     }
 }
