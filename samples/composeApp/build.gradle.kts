@@ -43,6 +43,12 @@ kotlin {
     }
 }
 
+// The UI test saves its screenshots there (build/screenshots/desktop-<tab>.png); declared so that
+// Gradle runs the test again when they are missing.
+tasks.named<Test>("desktopTest") {
+    outputs.dir(layout.buildDirectory.dir("screenshots"))
+}
+
 compose.desktop {
     application {
         mainClass = "sample.MainKt"
