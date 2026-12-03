@@ -27,6 +27,10 @@ class ToNsUrlTest {
 
     @Test
     fun hostsAsNsUrlTakesThem() {
+        // As desktop, NSURL takes a host with "ß" or "_"; it writes non-ASCII hosts in ASCII by IDNA2008.
+        assertEquals("https://xn--strae-oqa.example/", toNsUrl("https://stra\u00DFe.example/")?.absoluteString)
+        assertEquals("https://dev_preview.example/", toNsUrl("https://dev_preview.example/")?.absoluteString)
+        assertEquals("https://user:pass@example.com:8080/a", toNsUrl("https://user:pass@example.com:8080/a")?.absoluteString)
         // From iOS 17 NSURL writes a non-ASCII host in ASCII (IDN), as desktop does.
         assertEquals("https://xn--bcher-kva.example/a%20b", toNsUrl("https://b\u00FCcher.example/a b")?.absoluteString)
         // Unlike java.net.URI, NSURL takes a URL with nothing after the scheme, and any IPv6 brackets.

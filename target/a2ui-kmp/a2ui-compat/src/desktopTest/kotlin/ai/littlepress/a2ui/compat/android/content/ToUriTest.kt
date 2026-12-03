@@ -13,6 +13,7 @@ class ToUriTest {
             "https://example.com/a%20b",
             "https://example.com/café",
             "https://[::1]:8080/a",
+            "https://user:pass@example.com:8080/a",
             "mailto:someone@example.com",
         )) {
             assertEquals(url, toUri(url).toString())
@@ -29,16 +30,22 @@ class ToUriTest {
     }
 
     @Test
-    fun writesANonAsciiHostInAscii() {
-        val uri = toUri("https://bücher.example/a b")!!
-        assertEquals("https://xn--bcher-kva.example/a%20b", uri.toString())
-        assertEquals("xn--bcher-kva.example", uri.host)
-        assertEquals("https://user@xn--bcher-kva.example:8080/", toUri("https://user@bücher.example:8080/").toString())
+    fun passesHostsOnAsTheyAre() {
+        // The platform resolves the name: java.net.IDN would turn "straße" into "strasse", another domain.
+        assertEquals("https://straße.example/", toUri("https://straße.example/").toString())
+        assertEquals("https://bücher.example/a%20b", toUri("https://bücher.example/a b").toString())
+        assertEquals("https://dev_preview.example/", toUri("https://dev_preview.example/").toString())
+        assertEquals("https://user:pass@bücher.example:8080/", toUri("https://user:pass@bücher.example:8080/").toString())
+        assertEquals("https://dev_preview.example:/", toUri("https://dev_preview.example:/").toString())
     }
 
     @Test
     fun notAUrlOnDesktop() {
-        for (url in listOf("https://", "mailto:", "tel:", "http://exa mple.com", "https://example.com:notaport/", "https://[zz]/")) {
+        for (url in listOf(
+            "https://", "https:///path", "https://?q=1", "mailto:", "tel:",
+            "http://exa mple.com", "https://example.com:notaport/", "https://dev_preview.example:80a/",
+            "https://bücher.example:x/", "https://user@:80/", "https://[zz]/", "https://[::1/",
+        )) {
             assertNull(toUri(url), url)
         }
     }
