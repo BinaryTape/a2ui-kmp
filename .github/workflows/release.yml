@@ -1,6 +1,8 @@
 # Pushing tag v<version> publishes that version. CI (ci.yml, including the Android device tests)
 # runs on the tagged commit first; only if it passes are the artifacts uploaded to Maven Central and
-# a draft GitHub release created, whose notes are the version's CHANGELOG.md entry. A maintainer
+# a draft GitHub release created, whose notes are the version's CHANGELOG.md entry. Above it is
+# smoke.png, attached to the release: CI's screenshots of the sample app's Form tab on iOS, desktop
+# and Android, side by side (scripts/smoke-image.java). A maintainer
 # then releases the uploads in the Central Portal (that cannot be undone) and publishes the draft.
 # There are two uploads, one per build: target/a2ui-kmp (every package but material3) and target/material3-a2ui-kmp.
 # The tag must match a2uiKmp in gradle/libs.versions.toml. The upload builds the committed tree
@@ -55,8 +57,22 @@ jobs:
           java-version-file: .java-version
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
 
-      - name: Release notes from the changelog entry
-        run: python3 scripts/release-notes.py "${TAG#v}" > "$RUNNER_TEMP/notes.md"
+      # The sample app's Form tab, from CI's UI tests (ci.yml). Fails if a screenshot is missing.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: form-screenshot-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/screenshots
+
+      - name: Release notes from the changelog entry, under the sample on iOS, desktop and Android
+        run: |
+          java scripts/smoke-image.java "$RUNNER_TEMP/smoke.png" "$RUNNER_TEMP/screenshots/ios-form.png" \
+            "$RUNNER_TEMP/screenshots/desktop-form.png" "$RUNNER_TEMP/screenshots/android-form.png"
+          {
+            echo "![The sample app on iOS, desktop and Android](https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/smoke.png)"
+            echo
+            python3 scripts/release-notes.py "${TAG#v}"
+          } > "$RUNNER_TEMP/notes.md"
 
       - name: Publishing secrets are set
         env:
@@ -86,4 +102,4 @@ jobs:
         run: |
           prerelease=""
           case "$TAG" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --draft $prerelease
+          gh release create "$TAG" "$RUNNER_TEMP/smoke.png" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --draft $prerelease

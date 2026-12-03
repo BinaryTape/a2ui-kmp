@@ -1,6 +1,5 @@
 package sample.material3
 
-import ai.littlepress.a2ui.compat.android.content.Context
 import androidx.a2ui.compose.runtime.A2uiMessageProcessor
 import androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1
 import androidx.a2ui.model.processor.A2uiMessageProcessor
@@ -27,21 +26,29 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun rememberA2uiProcessor(): A2uiMessageProcessor {
-    val processor = remember {
+    val functions = catalogFunctions()
+    val processor = remember(functions) {
         val catalog = materialA2uiBasicCatalogV1(
             // The agents in these samples send no images, videos or audio, so nothing is drawn for
             // them. An app passes its own image loader and players here.
             image = MaterialA2uiBasicCatalogV1Defaults.image { _, _, _, _, _ -> },
             video = MaterialA2uiBasicCatalogV1Defaults.video { _, _, _ -> },
             audioPlayer = MaterialA2uiBasicCatalogV1Defaults.audioPlayer { _, _, _, _ -> },
-            // The catalog's functions (formatting, checks, openUrl with the platform's browser).
-            functions = A2uiBasicCatalogV1.Functions(Context()),
+            functions = functions,
         )
         A2uiMessageProcessor(catalogs = listOf(catalog))
     }
     LaunchedEffect(processor) { withContext(Dispatchers.Default) { processor.collectMessages() } }
     return processor
 }
+
+/**
+ * The catalog's functions (formatting, checks, openUrl with the platform's browser). They take the
+ * platform's Context, so each platform creates them: Android's Context on Android, a2ui-compat's on
+ * desktop and iOS.
+ */
+@Composable
+expect fun catalogFunctions(): A2uiBasicCatalogV1.Functions
 
 /** Every surface the agent has created, one below the other. */
 @Composable

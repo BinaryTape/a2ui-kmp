@@ -25,8 +25,8 @@ import sample.material3.UpdatesSample
 val SampleTabs = listOf("Hello", "Form", "Updates", "Custom")
 
 /**
- * The samples, one per tab, shared by the desktop and the iOS app: three with the Material 3 catalog
- * (sample.material3), one with the app's own components (sample.custom). [initialTab] is one of
+ * The samples, one per tab, shared by the Android, desktop and iOS apps: three with the Material 3
+ * catalog (sample.material3), one with the app's own components (sample.custom). [initialTab] is one of
  * [SampleTabs]; the iOS app takes it from the `-tab` launch argument.
  */
 @Composable
