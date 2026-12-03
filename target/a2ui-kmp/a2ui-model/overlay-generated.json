@@ -1,4 +1,23 @@
 {
+  "androidx/a2ui/model/catalog/A2uiComponentDefinition.kt": {
+    "upstreamSha256": "392b539166f39388aebd00f54d9a48597da3558c49ee4c99a3b8fc04e8286283",
+    "rules": [
+      "kotlin-jvm-imports"
+    ]
+  },
+  "androidx/a2ui/model/catalog/A2uiComponentDefinitionCollection.kt": {
+    "upstreamSha256": "e07525788ee2ea3376d35a4f050e96edb1cc8c27ab7f116752f4801f84e18ebf",
+    "rules": [
+      "kotlin-jvm-imports"
+    ]
+  },
+  "androidx/a2ui/model/catalog/A2uiComponentDefinitionSerializer.kt": {
+    "upstreamSha256": "0225c4fd5c5a7320b9c0e03ccea69c52cacaf4de0c83d65812fd4d36398e0219",
+    "rules": [
+      "class-java-simple-name",
+      "kotlin-jvm-imports"
+    ]
+  },
   "androidx/a2ui/model/catalog/A2uiFunction.kt": {
     "upstreamSha256": "f5a2546bfaa037714f47d072637db8cbaf1d6ea3254696635ac9887260c69a08",
     "rules": [

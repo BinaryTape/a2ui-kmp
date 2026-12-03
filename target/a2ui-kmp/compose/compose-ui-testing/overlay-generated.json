@@ -1,6 +1,6 @@
 {
   "androidx/a2ui/compose/ui/testing/A2uiTestControllerImpl.kt": {
-    "upstreamSha256": "32f64712a85689fd8d505557b571bbd5f259e91adae944b59b5764133622a20a",
+    "upstreamSha256": "f39e27cd6a4c4fc383ec7d3fcc15fb32c80da341e677c4a18657a073ab2b8e13",
     "rules": [
       "platform-imports"
     ]

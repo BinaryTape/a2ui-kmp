@@ -6,7 +6,7 @@
     ]
   },
   "androidx/a2ui/compose/ui/catalog/A2uiBasicCatalogV1.kt": {
-    "upstreamSha256": "fce5ef55ac92c1543176098ba86068c270b67b2477c7e410d04eafbacc1fe84a",
+    "upstreamSha256": "0d4b96e06fcd89525b3913df013f46f8bed548235921a753e0e8178095ad85d5",
     "rules": [
       "platform-imports",
       "locale-constants"

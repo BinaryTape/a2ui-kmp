@@ -12,8 +12,8 @@
 # This release: our artifacts are ai.littlepress.a2ui:<package>:<a2uiKmp>, built from the AndroidX
 # A2UI release <a2uiUpstream> in source/ (source/UPSTREAM); on Android they resolve to the official
 # androidx.a2ui artifacts of that version. scripts/sync-upstream.py sets both.
-a2uiKmp = "1.0.0-alpha02"
-a2uiUpstream = "1.0.0-alpha02"
+a2uiKmp = "1.0.0-alpha03"
+a2uiUpstream = "1.0.0-alpha03"
 # Kotlin: the line Compose Multiplatform is built with. The common metadata and the JVM class files are
 # Kotlin 2.2 (languageVersion / apiVersion, as upstream androidx.a2ui 1.0.0-alpha02); on iOS, what a
 # consumer needs is the klib ABI version, 2.3 for target/a2ui-kmp and 2.4 for target/material3-a2ui-kmp.
