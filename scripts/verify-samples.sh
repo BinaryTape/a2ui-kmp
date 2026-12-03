@@ -80,6 +80,7 @@ if [ "$platform" = "desktop" ] || [ "$platform" = "android" ]; then
             android_test "$sample"
         else
             echo "Sample $name: desktop"
+            rm -f "$sample/build/desktop-form.png"
             (cd "$sample" && ./gradlew --quiet --refresh-dependencies \
                 :composeApp:compileKotlinDesktop :composeApp:desktopTest)
             copy_desktop_screenshot "$sample"
@@ -151,6 +152,7 @@ for sample in "$root/samples"; do
             :composeApp:linkDebugFrameworkIosSimulatorArm64)
     else
         echo "Sample $name: desktop and iOS framework"
+        rm -f "$sample/build/desktop-form.png"
         (cd "$sample" && ./gradlew --quiet --refresh-dependencies \
             :composeApp:compileKotlinDesktop :composeApp:desktopTest :composeApp:linkDebugFrameworkIosSimulatorArm64)
         copy_desktop_screenshot "$sample"

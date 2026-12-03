@@ -13,7 +13,7 @@
 # (desktop and Android host) and macOS (publish and iOS simulator), reusing the build/repo
 # the publish phase produced:
 #   scripts/verify.sh [publish] [requirements] [upstream-tests|upstream-tests-jvm|upstream-tests-ios]
-#                     [integration|integration-jvm|integration-ios] [samples|samples-jvm|samples-ios]
+#                     [integration|integration-jvm|integration-ios] [samples|samples-jvm|samples-ios|samples-android]
 # Each phase prints how long it took.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
