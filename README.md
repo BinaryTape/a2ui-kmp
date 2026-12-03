@@ -97,7 +97,8 @@ All artifacts have the same version:
     JVM, `java.util.Locale` itself).
   - `A2uiBasicCatalogV1.Functions(context)` takes an `android.content.Context` on Android and
     `ai.littlepress.a2ui.compat.android.content.Context()` on desktop and iOS, which opens URLs with
-    the platform. Call it from platform code.
+    the platform (http, https, mailto and tel only, the URLs A2UI's `openUrl` allows). Call it from
+    platform code.
 
 ## Requirements
 
