@@ -42,3 +42,12 @@ actual fun knownCalendarDifferences(): Map<String, String> = emptyMap()
 
 actual fun basicFunctions(): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions? =
     androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(ai.littlepress.a2ui.compat.android.content.Context())
+
+actual fun urlRecordingFunctions(startedUrls: MutableList<String>): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions? =
+    androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(object : ai.littlepress.a2ui.compat.android.content.Context() {
+        override fun startActivity(intent: ai.littlepress.a2ui.compat.android.content.Intent) {
+            startedUrls += intent.data.toString()
+        }
+    })
+
+actual fun knownOpenUrlDifferences(): Map<String, String> = OPEN_URL_DIFFERENCES_OUTSIDE_ANDROID

@@ -48,3 +48,18 @@ actual fun basicFunctions(): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1
     androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
     )
+
+actual fun urlRecordingFunctions(startedUrls: MutableList<String>): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions? =
+    androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(
+        object : android.content.ContextWrapper(
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        ) {
+            override fun getApplicationContext(): android.content.Context = this
+
+            override fun startActivity(intent: android.content.Intent) {
+                startedUrls += intent.dataString.orEmpty()
+            }
+        }
+    )
+
+actual fun knownOpenUrlDifferences(): Map<String, String> = emptyMap()
