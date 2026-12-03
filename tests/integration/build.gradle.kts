@@ -40,6 +40,7 @@ kotlin {
             implementation("ai.littlepress.a2ui:a2ui-engine:$a2uiKmpVersion")
             implementation("ai.littlepress.a2ui:compose-runtime:$a2uiKmpVersion")
             implementation("ai.littlepress.a2ui:compose-ui:$a2uiKmpVersion")
+            implementation("ai.littlepress.a2ui:compose-ui-tooling-preview:$a2uiKmpVersion")
             if (withMaterial3) implementation("ai.littlepress.a2ui:material3-a2ui:$a2uiKmpVersion")
         }
         if (withMaterial3) commonTest { kotlin.srcDir("src/material3Test/kotlin") }

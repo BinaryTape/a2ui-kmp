@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds target/a2ui-kmp (five packages) and then target/material3-a2ui-kmp (material3-a2ui, built
-# against the first five as published), runs upstream's tests on desktop and ours on the iOS
+# Builds target/a2ui-kmp (six packages) and then target/material3-a2ui-kmp (material3-a2ui, built
+# against the first six as published), runs upstream's tests on desktop and ours on the iOS
 # simulator, and publishes both to build/repo. Checks that the published artifacts require what
 # README's "Requirements" table says. Then runs tests/integration against the published artifacts
-# twice, "minimum" (the five packages with the Kotlin they require) and "all" (every package), on
+# twice, "minimum" (the six packages with the Kotlin they require) and "all" (every package), on
 # desktop, Android host, iOS simulator, and on an Android device or emulator if one is connected
 # (adb). Finally builds and checks the samples against the same artifacts on desktop and the iOS
 # simulator (scripts/verify-samples.sh).

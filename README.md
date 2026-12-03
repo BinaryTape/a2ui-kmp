@@ -35,6 +35,7 @@ a2ui-compose-runtime-kmp = { module = "ai.littlepress.a2ui:compose-runtime", ver
 a2ui-model-kmp = { module = "ai.littlepress.a2ui:a2ui-model", version.ref = "a2ui" }
 a2ui-engine-kmp = { module = "ai.littlepress.a2ui:a2ui-engine", version.ref = "a2ui" }
 a2ui-compose-ui-testing-kmp = { module = "ai.littlepress.a2ui:compose-ui-testing", version.ref = "a2ui" }
+a2ui-compose-ui-tooling-preview-kmp = { module = "ai.littlepress.a2ui:compose-ui-tooling-preview", version.ref = "a2ui" }
 ```
 
 ```kotlin
@@ -60,9 +61,11 @@ kotlin {
         // implementation(libs.a2ui.model.kmp)
         // 5. The engine that processes messages, for renderer developers (no Compose)
         // implementation(libs.a2ui.engine.kmp)
+        // 6. @Preview parameters that build surfaces from A2UI JSON messages
+        // implementation(libs.a2ui.compose.ui.tooling.preview.kmp)
     }
     sourceSets.commonTest.dependencies {
-        // 6. Testing APIs for your catalog's components
+        // 7. Testing APIs for your catalog's components
         // implementation(libs.a2ui.compose.ui.testing.kmp)
     }
 }
@@ -77,6 +80,7 @@ All artifacts have the same version:
 | `compose-runtime` | The Compose A2UI renderer runtime | `androidx.a2ui.compose:compose-runtime` |
 | `compose-ui` | The Compose renderer for A2UI | `androidx.a2ui.compose:compose-ui` |
 | `compose-ui-testing` | Testing APIs for catalogs built with the Compose A2UI renderer | `androidx.a2ui.compose:compose-ui-testing` |
+| `compose-ui-tooling-preview` | Tooling and preview APIs for catalogs built with the Compose A2UI renderer | `androidx.a2ui.compose:compose-ui-tooling-preview` |
 | `material3-a2ui` | Compose Material 3 component catalog for A2UI | `androidx.compose.material3:material3-a2ui` |
 
 ## Platforms
@@ -101,8 +105,8 @@ What our artifacts require is the least your project ends up with: Gradle raises
 Kotlin standard library to it, and a Kotlin compiler cannot read iOS artifacts with a newer klib ABI
 than its own. These are the versions each package is built and tested with:
 
-- `a2ui-model`, `a2ui-engine`, `compose-runtime`, `compose-ui`, `compose-ui-testing`: Kotlin 2.3 and
-  Compose Multiplatform 1.12.
+- `a2ui-model`, `a2ui-engine`, `compose-runtime`, `compose-ui`, `compose-ui-testing`,
+  `compose-ui-tooling-preview`: Kotlin 2.3 and Compose Multiplatform 1.12.
 - `material3-a2ui`: Kotlin 2.4 and Compose Multiplatform 1.13.0-beta01, because upstream uses
   Material 3 APIs that Compose Multiplatform has only from 1.13. It moves to the stable 1.13 when
   that is released.
@@ -113,12 +117,13 @@ than its own. These are the versions each package is built and tested with:
 <!-- requirements:start (scripts/check-requirements.py) -->
 | Package | Built with Kotlin | iOS: Kotlin that can read it (klib ABI) | kotlin-stdlib required | Compose required (desktop, iOS) | Integration test (tests/integration) | Android |
 | --- | --- | --- | --- | --- | --- | --- |
-| `a2ui-model` | 2.3.21 | 2.3 or later | 2.3.21 | - | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui:a2ui-model:1.0.0-alpha02` |
-| `a2ui-engine` | 2.3.21 | 2.3 or later | 2.3.21 | - | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui:a2ui-engine:1.0.0-alpha02` |
-| `compose-runtime` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-runtime:1.0.0-alpha02` |
-| `compose-ui` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1, CMP `ui` 1.12.2 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-ui:1.0.0-alpha02` |
-| `compose-ui-testing` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1, CMP `ui` 1.12.2 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-ui-testing:1.0.0-alpha02` |
-| `material3-a2ui` | 2.4.0 | 2.4 or later | 2.4.0 | `androidx.compose.runtime:runtime` 1.13.0-alpha03, CMP `animation` 1.13.0-beta01, CMP `foundation` 1.13.0-beta01, CMP `material3` 1.13.0-beta01, CMP `ui` 1.13.0-beta01 | Kotlin 2.4.0: desktop, Android host and device, iOS simulator | `androidx.compose.material3:material3-a2ui:1.0.0-alpha02` |
+| `a2ui-model` | 2.3.21 | 2.3 or later | 2.3.21 | - | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui:a2ui-model:1.0.0-alpha03` |
+| `a2ui-engine` | 2.3.21 | 2.3 or later | 2.3.21 | - | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui:a2ui-engine:1.0.0-alpha03` |
+| `compose-runtime` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-runtime:1.0.0-alpha03` |
+| `compose-ui` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1, CMP `ui` 1.12.2 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-ui:1.0.0-alpha03` |
+| `compose-ui-testing` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1, CMP `ui` 1.12.2 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-ui-testing:1.0.0-alpha03` |
+| `compose-ui-tooling-preview` | 2.3.21 | 2.3 or later | 2.3.21 | `androidx.compose.runtime:runtime` 1.12.1, CMP `ui-tooling-preview` 1.12.2 | Kotlin 2.3.21: desktop, Android host and device, iOS simulator | `androidx.a2ui.compose:compose-ui-tooling-preview:1.0.0-alpha03` |
+| `material3-a2ui` | 2.4.0 | 2.4 or later | 2.4.0 | `androidx.compose.runtime:runtime` 1.13.0-alpha03, CMP `animation` 1.13.0-beta01, CMP `foundation` 1.13.0-beta01, CMP `material3` 1.13.0-beta01, CMP `ui` 1.13.0-beta01 | Kotlin 2.4.0: desktop, Android host and device, iOS simulator | `androidx.compose.material3:material3-a2ui:1.0.0-alpha03` |
 <!-- requirements:end -->
 
 ## Samples

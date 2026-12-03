@@ -2,7 +2,7 @@
 # target/build-logic and tests/integration. (The samples are separate projects with their own catalogs.)
 #
 # What our artifacts require is what their consumers end up with (README, "Requirements";
-# scripts/check-requirements.py), so the five packages of target/a2ui-kmp use a verified baseline of
+# scripts/check-requirements.py), so the six packages of target/a2ui-kmp use a verified baseline of
 # stable versions: they compile and pass upstream's tests with these (earlier versions were not tried).
 # material3-a2ui needs newer ones: upstream uses Material 3 APIs (MaterialTheme.motionScheme, the new
 # Slider and ExposedDropdownMenu, TimePickerState.isInputValid, nonInteractiveScrollbar, the hintText
@@ -19,7 +19,7 @@ a2uiUpstream = "1.0.0-alpha03"
 # consumer needs is the klib ABI version, 2.3 for target/a2ui-kmp and 2.4 for target/material3-a2ui-kmp.
 kotlin = "2.3.21"
 kotlinMaterial3 = "2.4.0"
-# Google's Compose runtime is multiplatform. Upstream builds with 1.13.0-alpha03; the five packages
+# Google's Compose runtime is multiplatform. Upstream builds with 1.13.0-alpha03; the six packages
 # need nothing newer than the stable 1.12 line. On Android our artifacts resolve to the official
 # ones, which require 1.13.0-alpha03 there.
 composeRuntime = "1.12.1"
@@ -63,6 +63,7 @@ mavenPublish-gradlePlugin = { module = "com.vanniktech:gradle-maven-publish-plug
 compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "composeRuntime" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 # Compose UI tests on desktop (upstream's instrumented tests), with the Skia runtime for the host.
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
 

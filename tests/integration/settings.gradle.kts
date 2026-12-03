@@ -10,7 +10,7 @@
 // composite build, Gradle's substitution of included projects for our artifacts must stay off here.
 // Two runs (scripts/verify.sh), chosen with -Pa2uiIntegration, each with the Kotlin version a user
 // of those packages needs at least (../../gradle/libs.versions.toml):
-//   minimum  the five packages of ../../target/a2ui-kmp, with its Kotlin (no material3-a2ui)
+//   minimum  the six packages of ../../target/a2ui-kmp, with its Kotlin (no material3-a2ui)
 //   all      every package, with the Kotlin of ../../target/material3-a2ui-kmp
 pluginManagement {
     val versions = file("../../gradle/libs.versions.toml").readLines()

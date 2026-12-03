@@ -34,6 +34,7 @@ MODULES = {  # KMP module -> upstream main source root
     "compose-runtime": "source/a2ui/compose/compose-runtime/src/main/kotlin",
     "compose-ui": "source/a2ui/compose/compose-ui/src/main/kotlin",
     "compose-ui-testing": "source/a2ui/compose/compose-ui-testing/src/main/kotlin",
+    "compose-ui-tooling-preview": "source/a2ui/compose/compose-ui-tooling-preview/src/main/kotlin",
     "material3-a2ui": "source/material3-a2ui/src/main/kotlin",
 }
 # KMP module -> (upstream res directory, package of its R class).
