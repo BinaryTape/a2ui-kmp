@@ -1,7 +1,7 @@
 package sample.material3
 
 import ai.littlepress.a2ui.compat.android.content.Context
-import androidx.a2ui.compose.ui.A2uiMessageProcessor
+import androidx.a2ui.compose.runtime.A2uiMessageProcessor
 import androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1
 import androidx.a2ui.model.processor.A2uiMessageProcessor
 import androidx.compose.foundation.layout.Arrangement

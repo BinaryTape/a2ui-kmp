@@ -3,10 +3,10 @@ package ai.littlepress.a2ui.integration
 import androidx.a2ui.compose.runtime.A2uiComponentProperties
 import androidx.a2ui.compose.runtime.A2uiComponentScope
 import androidx.a2ui.compose.runtime.A2uiMessageParser
+import androidx.a2ui.compose.runtime.A2uiMessageProcessor
 import androidx.a2ui.compose.runtime.A2uiProperty
 import androidx.a2ui.compose.ui.A2uiCatalog
 import androidx.a2ui.compose.ui.A2uiComponent
-import androidx.a2ui.compose.ui.A2uiMessageProcessor
 import androidx.a2ui.compose.ui.toJsonSchemaString
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,7 +23,7 @@ import kotlinx.coroutines.test.runTest
  */
 expect val jsonKeyOrderMatchesAndroid: Boolean
 
-/** compose-ui's catalog and message processor, the way an app defines its own component. */
+/** compose-ui's catalog with compose-runtime's message processor, the way an app defines its own component. */
 class ComposeUiTest {
     private object Label : A2uiComponent {
         override val name = "Label"

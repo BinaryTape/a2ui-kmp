@@ -1,11 +1,11 @@
 package ai.littlepress.a2ui.integration
 
-import androidx.a2ui.engine.catalog.A2uiCoreCatalog
-import androidx.a2ui.engine.catalog.A2uiCoreComponentDefinition
-import androidx.a2ui.engine.catalog.A2uiCoreComponentDefinitionCollection
 import androidx.a2ui.engine.platform.A2uiCoreComponentRegistry
 import androidx.a2ui.engine.platform.A2uiCoreDataModel
 import androidx.a2ui.engine.processor.A2uiCoreMessageProcessor
+import androidx.a2ui.model.catalog.A2uiCatalogDefinition
+import androidx.a2ui.model.catalog.A2uiComponentDefinition
+import androidx.a2ui.model.catalog.A2uiComponentDefinitionCollection
 import androidx.a2ui.model.catalog.A2uiFunctionCollection
 import androidx.a2ui.model.protocol.A2uiComponentPayload
 import androidx.a2ui.model.protocol.A2uiCreateSurfaceMessage
@@ -49,12 +49,12 @@ class EngineTest {
         collecting.cancel()
     }
 
-    private object ButtonCatalog : A2uiCoreCatalog {
+    private object ButtonCatalog : A2uiCatalogDefinition {
         override val id = "consumer-catalog"
         override val isInline = false
-        override val componentDefinitions = A2uiCoreComponentDefinitionCollection(
+        override val componentDefinitions = A2uiComponentDefinitionCollection(
             listOf(
-                object : A2uiCoreComponentDefinition {
+                object : A2uiComponentDefinition {
                     override val name = "button"
                     override val description = "A button"
                     override val propertySchema = A2uiObjectSchema()
