@@ -35,7 +35,6 @@ a2ui-compose-runtime-kmp = { module = "ai.littlepress.a2ui:compose-runtime", ver
 a2ui-model-kmp = { module = "ai.littlepress.a2ui:a2ui-model", version.ref = "a2ui" }
 a2ui-engine-kmp = { module = "ai.littlepress.a2ui:a2ui-engine", version.ref = "a2ui" }
 a2ui-compose-ui-testing-kmp = { module = "ai.littlepress.a2ui:compose-ui-testing", version.ref = "a2ui" }
-a2ui-compose-ui-tooling-preview-kmp = { module = "ai.littlepress.a2ui:compose-ui-tooling-preview", version.ref = "a2ui" }
 ```
 
 ```kotlin
@@ -61,11 +60,9 @@ kotlin {
         // implementation(libs.a2ui.model.kmp)
         // 5. The engine that processes messages, for renderer developers (no Compose)
         // implementation(libs.a2ui.engine.kmp)
-        // 6. @Preview parameters that build surfaces from A2UI JSON messages
-        // implementation(libs.a2ui.compose.ui.tooling.preview.kmp)
     }
     sourceSets.commonTest.dependencies {
-        // 7. Testing APIs for your catalog's components
+        // 6. Testing APIs for your catalog's components
         // implementation(libs.a2ui.compose.ui.testing.kmp)
     }
 }
@@ -80,7 +77,6 @@ All artifacts have the same version:
 | `compose-runtime` | The Compose A2UI renderer runtime | `androidx.a2ui.compose:compose-runtime` |
 | `compose-ui` | The Compose renderer for A2UI | `androidx.a2ui.compose:compose-ui` |
 | `compose-ui-testing` | Testing APIs for catalogs built with the Compose A2UI renderer | `androidx.a2ui.compose:compose-ui-testing` |
-| `compose-ui-tooling-preview` | Tooling and preview APIs for catalogs built with the Compose A2UI renderer | `androidx.a2ui.compose:compose-ui-tooling-preview` |
 | `material3-a2ui` | Compose Material 3 component catalog for A2UI | `androidx.compose.material3:material3-a2ui` |
 
 ## Platforms
@@ -97,8 +93,7 @@ All artifacts have the same version:
     JVM, `java.util.Locale` itself).
   - `A2uiBasicCatalogV1.Functions(context)` takes an `android.content.Context` on Android and
     `ai.littlepress.a2ui.compat.android.content.Context()` on desktop and iOS, which opens URLs with
-    the platform (http, https, mailto and tel only, the URLs A2UI's `openUrl` allows). Call it from
-    platform code.
+    the platform. Call it from platform code.
 
 ## Requirements
 
@@ -106,13 +101,17 @@ What our artifacts require is the least your project ends up with: Gradle raises
 Kotlin standard library to it, and a Kotlin compiler cannot read iOS artifacts with a newer klib ABI
 than its own. These are the versions each package is built and tested with:
 
-- `a2ui-model`, `a2ui-engine`, `compose-runtime`, `compose-ui`, `compose-ui-testing`,
-  `compose-ui-tooling-preview`: Kotlin 2.3 and Compose Multiplatform 1.12.
-- `material3-a2ui`: Kotlin 2.4 and Compose Multiplatform 1.13, because upstream uses Material 3
-  APIs that Compose Multiplatform has only from 1.13.
+- `a2ui-model`, `a2ui-engine`, `compose-runtime`, `compose-ui`, `compose-ui-testing`: Kotlin 2.3 and
+  Compose Multiplatform 1.12.
+- `material3-a2ui`: Kotlin 2.4 and Compose Multiplatform 1.13.0-beta01, because upstream uses
+  Material 3 APIs that Compose Multiplatform has only from 1.13. It moves to the stable 1.13 when
+  that is released.
 - Android, as the official artifacts require: compileSdk 37.1 (37 for `a2ui-model` and
   `a2ui-engine`); from `compose-runtime` up, Jetpack Compose 1.13.0-alpha03, and for
   `material3-a2ui` also Material 3 1.5.0-alpha28.
+
+The table is measured from the artifacts of the version this repository builds now (`a2uiKmp` in
+[gradle/libs.versions.toml](gradle/libs.versions.toml)), which can be ahead of the latest release.
 
 <!-- requirements:start (scripts/check-requirements.py) -->
 | Package | Built with Kotlin | iOS: Kotlin that can read it (klib ABI) | kotlin-stdlib required | Compose required (desktop, iOS) | Integration test (tests/integration) | Android |
