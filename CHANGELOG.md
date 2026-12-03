@@ -6,6 +6,32 @@ Upstream: androidx.a2ui 1.0.0-alpha03 (2026-12-02), commit `5086ec67fb0e`. Synce
 
 ### Upstream changes since `e0a272dcae2b`
 
+What changes for an app moving from 1.0.0-alpha02 (the same on every platform):
+
+- Renamed and moved APIs, after Google's API council review:
+  - The catalog contract moved from `a2ui-engine` to `a2ui-model`: `A2uiCoreCatalog` is now
+    `androidx.a2ui.model.catalog.A2uiCatalogDefinition`, and `A2uiCoreComponentDefinition` and
+    `A2uiCoreComponentDefinitionCollection` are `A2uiComponentDefinition` and
+    `A2uiComponentDefinitionCollection` in that package. `A2uiCoreCatalogSerializer` is
+    `A2uiCoreCatalogDefinitionSerializer`.
+  - One factory for the Compose message processor:
+    `androidx.a2ui.compose.runtime.A2uiMessageProcessor(catalogs)`.
+    `androidx.a2ui.compose.ui.A2uiMessageProcessor`, `a2uiRuntimeMessageProcessor` and
+    `A2uiRuntimeCatalog` are gone. `A2uiCatalog` is an `A2uiCatalogDefinition`, and `A2uiCatalog(...)`
+    takes an optional `title` and `description`.
+  - `A2uiProperty.dynamicValue` is `dynamicAny`; `nested` and `nestedList` are `nestedObject` and
+    `nestedObjectList`.
+- `A2uiOpenUrlFunction` opens only http, https, mailto and tel URLs. For any other scheme, a URL
+  without a scheme or one with control characters it throws `A2uiRuntimeException`.
+- The basic catalog's components no longer crash when the data behind a required binding goes away
+  while their content is still animating out: they draw nothing instead.
+- A new package, `compose-ui-tooling-preview`: `A2uiPreviewParameterProvider` and
+  `rememberA2uiPreviewSurface` show A2UI JSON messages in Compose `@Preview`s.
+- On Android, the official artifacts from `compose-runtime` up need Android Gradle Plugin 9.3.1
+  (9.1.0 before). compileSdk (37.1) and their dependencies are unchanged.
+
+Files:
+
 - `source/a2ui/`: 75 files
   - M `source/a2ui/a2ui-engine/api/current.txt`
   - M `source/a2ui/a2ui-engine/api/restricted_current.txt`
@@ -106,6 +132,36 @@ Upstream: androidx.a2ui 1.0.0-alpha03 (2026-12-02), commit `5086ec67fb0e`. Synce
 - Read Compose releases from GitHub and retry busy servers in the release watch (#12)
 - Upgrade Gradle wrappers to 9.9.2 (#13)
 - Wait for the iOS sample app to draw (#14)
+- tests/integration and the sample app use the alpha03 APIs; tests/integration builds with Android
+  Gradle Plugin 9.3.1, which the official artifacts now require.
+- New package `ai.littlepress.a2ui:compose-ui-tooling-preview` for desktop and iOS, built like the
+  others: upstream's file compiles unchanged against Compose Multiplatform's common
+  `PreviewParameterProvider` (`ui-tooling-preview` 1.12.2), so it needs what `compose-ui` needs
+  (Kotlin 2.3, Compose Multiplatform 1.12). On Android it resolves to Google's
+  `androidx.a2ui.compose:compose-ui-tooling-preview`.
+- Opening URLs on desktop and iOS is limited to what A2UI allows. An agent can ask the app to open a
+  URL (`openUrl`). On Android, Google's code hands it to the system as a link from an untrusted
+  source, which only apps that accept such links (browsers, mail, phone) can open. Desktop and iOS
+  have no such filter: the URL went straight to the default browser (desktop) or to
+  `UIApplication` (iOS), so on desktop an agent could have a local `file:` URL opened, for example.
+  Now:
+  - The basic catalog's `openUrl` checks each URL with upstream's own `A2uiOpenUrlFunction`, so its
+    alpha03 rules apply: http, https, mailto and tel, in any letter case, are opened; any other
+    scheme, a URL without a scheme, an empty URL or one with control characters fails with
+    `A2uiRuntimeException`, and `Functions.openUrl` is not called. This is a second hand-made
+    overlay, of `A2uiBasicCatalogV1FunctionDefaults.kt`; upstream's alpha03 basic catalog only rejects
+    an empty URL (see "Known differences").
+  - Our `Context()` opens only those same URLs, also when `Functions.openUrl` is called directly;
+    for any other it throws `ActivityNotFoundException`, as Android does for an intent no app handles.
+  - On desktop, URLs that A2UI allows but `java.net.URI` rejects, such as `https://example.com/a b`
+    or `tel:+1 555 0123`, are percent-encoded before they are opened instead of failing.
+- material3-a2ui is built with Compose Multiplatform 1.13.0, the stable release (Google's material3
+  1.5.0 on Android), instead of 1.13.0-beta01 (#15). It still needs Kotlin 2.4. The sample app uses
+  it too.
+- Dependencies, otherwise unchanged: the six packages of `target/a2ui-kmp` keep Kotlin 2.3.21,
+  Compose runtime 1.12.1 and Compose Multiplatform 1.12.2; material3-a2ui keeps Kotlin 2.4.0. On
+  Android every package resolves to Google's 1.0.0-alpha03 artifact, whose dependencies are those of
+  alpha02.
 
 ### How each upstream file is built
 
@@ -114,28 +170,29 @@ Upstream: androidx.a2ui 1.0.0-alpha03 (2026-12-02), commit `5086ec67fb0e`. Synce
 | a2ui-model | 70 | 20 | 50 | 0 | 0 | 70/70 (100.0%) |
 | a2ui-engine | 16 | 11 | 5 | 0 | 0 | 16/16 (100.0%) |
 | compose-runtime | 13 | 8 | 5 | 0 | 0 | 13/13 (100.0%) |
-| compose-ui | 5 | 2 | 3 | 0 | 0 | 5/5 (100.0%) |
+| compose-ui | 5 | 2 | 2 | 1 | 0 | 5/5 (100.0%) |
 | compose-ui-testing | 4 | 3 | 1 | 0 | 0 | 4/4 (100.0%) |
+| compose-ui-tooling-preview | 1 | 1 | 0 | 0 | 0 | 1/1 (100.0%) |
 | material3-a2ui | 83 | 78 | 4 | 1 | 0 | 83/83 (100.0%) |
-| **Total** | **191** | **122** | **68** | **1** | **0** | **191/191 (100.0%)** |
+| **Total** | **192** | **123** | **67** | **2** | **0** | **192/192 (100.0%)** |
 
 Generated overlays by rule (a file can have several):
 
 - `class-java-simple-name`: 1
 - `compose-imports`: 4
-- `jvm-default-imports`: 8
+- `jvm-default-imports`: 7
 - `kotlin-jvm-imports`: 50
 - `locale-constants`: 5
-- `platform-imports`: 20
+- `platform-imports`: 19
 - `platform-locale`: 1
 
 Our adapter code (`a2ui-compat`, in `target/a2ui-kmp`), which the overlays import, maintained by us (and data our
 scripts generate or record, not edited by hand):
 
-- commonMain: 27 files, 2192 lines (+ 4 data files, 2272 lines)
-- desktopMain: 13 files, 245 lines
+- commonMain: 27 files, 2219 lines (+ 4 data files, 2272 lines)
+- desktopMain: 13 files, 270 lines
 - iosMain: 14 files, 658 lines
-- total: 54 files, 3095 lines (+ 4 data files, 2272 lines)
+- total: 54 files, 3147 lines (+ 4 data files, 2272 lines)
 
 In the modules, besides overlays:
 
@@ -143,7 +200,51 @@ In the modules, besides overlays:
 
 ### Verified
 
-- TODO: fill in after scripts/verify.sh (targets, test counts, devices).
+- Upstream unit tests on desktop (JDK 21), unchanged: a2ui-model 531, a2ui-engine 240,
+  compose-runtime 258, compose-ui 384, all passing, with the hand-made `openUrl` overlay in
+  compose-ui (its test that the basic catalog's `openUrl` gives what `A2uiOpenUrlFunction` gives
+  passes).
+- Compiles for iosArm64 and iosSimulatorArm64. The upstream tests are JVM-only and do not run on iOS.
+- Upstream's instrumented tests run unchanged on desktop with Compose Multiplatform's
+  `runComposeUiTest` (`tests/android-test-stand-ins`): 529 of material3-a2ui's (with Compose
+  Multiplatform 1.13.0), all 57 of compose-ui-testing's and all 13 of compose-ui-tooling-preview's
+  pass, as do material3-a2ui's 36 and compose-ui-testing's 6 unit tests. As in alpha02, four
+  material3-a2ui tests that press Android's back key are skipped, and four that use
+  `StateRestorationTester` are excluded by name.
+- `a2ui-compat` tests on desktop (11) and the iOS simulator (9): which URLs `Context` opens (http,
+  https, mailto and tel in any case; not `file:`, `javascript:`, other schemes, URLs without a
+  scheme or with control characters), desktop's encoding of URLs for `java.net.URI`, and the fair
+  lock.
+- `tests/integration`, from the published artifacts only, both runs (`minimum`: the six packages of
+  `target/a2ui-kmp` with Kotlin 2.3.21; `all`: every package with Kotlin 2.4.0), on desktop, Android
+  local JVM, iOS simulator and an Android 15 emulator (API 35, official artifacts): all of alpha02's
+  checks (formatting, plural messages, JSON parsing, identifier characters, resource locales,
+  catalog schemas), and new:
+  - compose-ui-tooling-preview resolves on every platform and its `A2uiPreviewParameterProvider`
+    names the surfaces it is given.
+  - The basic catalog's `openUrl` with ten URLs (http, https, an upper-case `HTTPS:` scheme, mailto,
+    tel, `file:`, `javascript:`, no scheme, a line break, empty): which reach the platform and in
+    what form, against the results of the official artifacts on the emulator.
+- The sample app builds and runs on desktop (its UI test) and on the iOS simulator (iPhone 18 Pro,
+  iOS 27.0, Xcode 27.2; its UI test presses Book on the Form tab), with Compose Multiplatform 1.13.0.
+- Known differences from Android, each pinned to its exact result in the tests:
+  - The basic catalog's `openUrl` (`A2uiBasicCatalogV1.Functions`): on Android, alpha03 only
+    rejects an empty URL and hands every other URL to the system as a browsable link, scheme in
+    lower case. On desktop and iOS a URL with a scheme other than http, https, mailto or tel, without
+    a scheme, or with control characters fails with `A2uiRuntimeException` and never reaches
+    `Functions.openUrl`. A custom `Functions.openUrl` for other schemes (say `myapp:`) therefore
+    works on Android only.
+  - Desktop uses the JDK's date formatter: `S`, five-letter `E`/`L`/`M`, `ZZZZ`/`ZZZZZ` differ, and
+    `b`, `B` and `c` throw.
+  - iOS names UTC "Greenwich Mean Time" for `zzzz`; Android says "Coordinated Universal Time".
+  - Number separators: desktop for pa-PK and az-IR, iOS for sd-PK and uz-Latn-AF; and the yen sign
+    in ja-JP on iOS ("¥" for Android's "￥").
+  - On iOS, JSON written from upstream HashMaps (catalog schemas, data model) has the same content
+    as on Android with keys in another order (Kotlin/Native HashMaps keep insertion order).
+  - Date patterns were compared in UTC and at one instant; other time zones were not.
+- Reference device: Android 15 emulator (API 35) with ICU 75.1, CLDR 45, Unicode 15.1.
+- Android apps using the official 1.0.0-alpha03 artifacts need compileSdk 37.1 and, from
+  `compose-runtime` up, Android Gradle Plugin 9.3.1.
 
 ## 1.0.0-alpha02
 
