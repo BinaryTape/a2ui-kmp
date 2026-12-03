@@ -1,6 +1,6 @@
-// A Compose Multiplatform app (desktop and iOS) that shows A2UI surfaces, with Google's Material 3
-// components and with its own, depending on a2ui-kmp the way any app does: through its published
-// artifacts.
+// A Compose Multiplatform app (Android, desktop and iOS) that shows A2UI surfaces, with Google's
+// Material 3 components and with its own, depending on a2ui-kmp the way any app does: through its
+// published artifacts.
 pluginManagement {
     repositories {
         google()
@@ -24,4 +24,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "a2ui-samples"
-include(":composeApp")
+include(":composeApp", ":androidApp")

@@ -20,7 +20,7 @@ target/                         the Kotlin Multiplatform builds, and all our cod
 gradle/libs.versions.toml       every version both builds and tests/integration use
 tests/integration/              a separate build that uses only the published artifacts, like an app
 tests/android-test-stand-ins/   Android test APIs, so upstream's instrumented tests run on desktop
-samples/                        a desktop and iOS app that uses the published artifacts
+samples/                        an Android, desktop and iOS app that uses the published artifacts
 scripts/                        sync, overlay generation, checks, verification
 ```
 
@@ -34,7 +34,8 @@ src/                 additional platform code
 
 The repository root is a composite build (`settings.gradle.kts`) of `target/build-logic`, both
 builds and `samples`: open it in the IDE to work on all of them, each with its own Kotlin version.
-There the sample app uses the packages built from source, so you can debug into them.
+There the sample app uses the packages built from source, so you can debug into them (on desktop
+and iOS; its Android app builds only on its own, since the source builds have no Android target).
 `tests/integration` is not part of it and is opened on its own: it exists to test what users
 receive, the published artifacts (see its `settings.gradle.kts`).
 

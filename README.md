@@ -132,13 +132,13 @@ The table is measured from the artifacts of the version this repository builds n
 
 ## Samples
 
-[`samples/`](samples) is a small desktop and iOS app: the basic catalog drawn with Material 3, and
-a catalog of the app's own components. Its Form tab, a surface from the agent, and what goes back
-to the agent when you press Book:
+[`samples/`](samples) is a small Android, desktop and iOS app: the basic catalog drawn with Material
+3, and a catalog of the app's own components. Its Form tab, a surface from the agent, and what goes
+back to the agent when you press Book:
 
-| Desktop | iOS |
-| --- | --- |
-| <img src="samples/screenshots/desktop-window-form.png" width="400"> | <img src="samples/screenshots/ios-form.png" width="234"> |
+| Desktop | iOS | Android |
+| --- | --- | --- |
+| <img src="samples/screenshots/desktop-window-form.png" width="400"> | <img src="samples/screenshots/ios-form.png" width="234"> | <img src="samples/screenshots/android-form.png" width="229"> |
 
 ## Development
 

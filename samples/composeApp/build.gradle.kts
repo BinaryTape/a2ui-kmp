@@ -1,10 +1,21 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
 }
 
 kotlin {
+    // The Android library that ../androidApp, the Android app, shows.
+    android {
+        namespace = "sample.shared"
+        compileSdk {
+            version = release(libs.versions.androidCompileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
+            }
+        }
+        minSdk = libs.versions.androidMinSdk.get().toInt()
+    }
     jvm("desktop")
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         // The framework the Xcode project in ../iosApp links (embedAndSignAppleFrameworkForXcode).
