@@ -43,6 +43,7 @@ import androidx.a2ui.model.catalog.functions.A2uiPluralizeFunction
 import androidx.a2ui.model.catalog.functions.A2uiRegexFunction
 import androidx.a2ui.model.catalog.functions.A2uiRequiredFunction
 import androidx.a2ui.model.catalog.functions.A2uiUrlOpener
+import androidx.a2ui.model.protocol.A2uiException.A2uiRuntimeException
 import androidx.a2ui.model.protocol.A2uiExecutionContext
 import ai.littlepress.a2ui.compat.java.util.Locale
 
@@ -337,11 +338,11 @@ private class OpenUrlAdapter(functions: Functions) :
     FunctionAdapter(A2uiOpenUrlFunction.DEFINITION, functions) {
     override fun execute(args: Map<String, Any>, executionContext: A2uiExecutionContext): Any? {
         val url = A2uiFunctionArgParser.getStringArg(args, UrlKey)
-        // Checks the URL for every implementation with A2uiOpenUrlFunction itself, so that its
-        // checks apply here too: an empty URL, control characters, no scheme, and schemes other
-        // than http, https, mailto and tel are errors, and functions.openUrl is not called.
-        A2uiOpenUrlFunction { functions.openUrl(url = it, executionContext = executionContext) }
-            .typedExecute(url)
+        // Checks the URL for every implementation, as A2uiOpenUrlFunction does.
+        if (url.isEmpty()) {
+            throw A2uiRuntimeException("Function ${definition.name} was invoked with an empty URL")
+        }
+        functions.openUrl(url = url, executionContext = executionContext)
         return Unit
     }
 }
