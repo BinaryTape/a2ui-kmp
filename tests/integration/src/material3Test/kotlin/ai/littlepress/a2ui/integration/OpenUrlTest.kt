@@ -2,8 +2,6 @@ package ai.littlepress.a2ui.integration
 
 import androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1
 import androidx.a2ui.model.catalog.A2uiFunction
-import androidx.a2ui.model.catalog.A2uiFunctionDefinition
-import androidx.a2ui.model.protocol.A2uiDataPath
 import androidx.a2ui.model.protocol.A2uiExecutionContext
 import androidx.compose.material3.a2ui.catalog.A2uiAudioPlayerRenderer
 import androidx.compose.material3.a2ui.catalog.A2uiImageRenderer
@@ -60,18 +58,4 @@ class OpenUrlTest {
             functions = functions,
         ).functions["openUrl"]
     )
-
-    /** openUrl does not use its execution context. */
-    private object NoExecutionContext : A2uiExecutionContext {
-        override val dataPath: A2uiDataPath = A2uiDataPath("/")
-
-        override fun evaluatePayload(payload: Any?): Any? = error("not used")
-
-        override fun executeFunction(name: String, args: Map<String, Any>): Any? = error("not used")
-
-        override fun <T : Any> getOrCreateFunctionScopedCache(functionDefinition: A2uiFunctionDefinition, factory: () -> T): T =
-            error("not used")
-
-        override fun resolveValue(path: A2uiDataPath): Any? = error("not used")
-    }
 }
