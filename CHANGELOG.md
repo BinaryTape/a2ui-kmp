@@ -134,13 +134,13 @@ Files:
 - Upgrade Gradle wrappers to 9.9.2 (#13)
 - Wait for the iOS sample app to draw (#14)
 - tests/integration and the sample app use the alpha03 APIs; tests/integration builds with Android
-  Gradle Plugin 9.3.1, which the official artifacts now require.
+  Gradle Plugin 9.3.1, which the official artifacts now require (#16).
 - New package `ai.littlepress.a2ui:compose-ui-tooling-preview` for desktop and iOS, built like the
   others: upstream's file compiles unchanged against Compose Multiplatform's common
   `PreviewParameterProvider` (`ui-tooling-preview` 1.12.2), so it needs what `compose-ui` needs
   (Kotlin 2.3, Compose Multiplatform 1.12). On Android it resolves to Google's
-  `androidx.a2ui.compose:compose-ui-tooling-preview`.
-- The default URL opener on desktop and iOS opens only what A2UI allows. An agent can ask the app to
+  `androidx.a2ui.compose:compose-ui-tooling-preview` (#16).
+- The default URL opener on desktop and iOS opens only what A2UI allows (#16). An agent can ask the app to
   open a URL (`openUrl`). The basic catalog hands the URL to the app's `Functions.openUrl`, or, with
   `A2uiBasicCatalogV1.Functions(context)`, to the default opener. On Android the default opener
   hands it to the system as a link from an untrusted source, which only apps that accept such links
@@ -167,13 +167,13 @@ Files:
     does not allow: on both, a host with a space or a port that is not a number; on desktop also
     an empty host (`https://`, `https:///path`), nothing after the scheme (`mailto:`) or a malformed
     IPv6 host.
-- material3-a2ui is built with Compose Multiplatform 1.13.0, the stable release (Google's material3
-  1.5.0 on Android), instead of 1.13.0-beta01 (#15). It still needs Kotlin 2.4. The sample app uses
-  it too.
+- material3-a2ui on desktop and iOS is built with Compose Multiplatform 1.13.0, the stable release,
+  instead of 1.13.0-beta01 (#15, #16); on Android it still resolves to Google's material3-a2ui. It
+  still needs Kotlin 2.4. The sample app uses it too.
 - Dependencies, otherwise unchanged: the six packages of `target/a2ui-kmp` keep Kotlin 2.3.21,
   Compose runtime 1.12.1 and Compose Multiplatform 1.12.2; material3-a2ui keeps Kotlin 2.4.0. On
   Android every package resolves to Google's 1.0.0-alpha03 artifact, whose dependencies are those of
-  alpha02.
+  alpha02 (#16).
 
 ### How each upstream file is built
 
