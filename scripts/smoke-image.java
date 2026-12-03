@@ -5,7 +5,9 @@
 //
 // The JDK, which every build here needs, has everything this takes (PNG reading and writing,
 // smooth scaling), so it runs the same on a laptop and on any CI runner. Fails, leaving no
-// output, if a screenshot is missing, is not an image, or is blank (a single colour or nearly).
+// output, if a screenshot is missing, is not an image, is blank (a single colour or nearly), or is
+// under MIN_HEIGHT pixels tall (every panel is scaled to the smallest height, so one low-resolution
+// screenshot, such as a small default emulator, would make the whole picture small).
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -17,6 +19,7 @@ import javax.imageio.ImageIO;
 
 class SmokeImage {
     static final int GAP = 32;
+    static final int MIN_HEIGHT = 1200;
 
     public static void main(String[] args) throws Exception {
         // No Dock icon or window server on macOS: this only draws into memory.
@@ -34,6 +37,9 @@ class SmokeImage {
             if (image == null) fail("Not an image: " + file);
             int colours = colours(image);
             if (colours <= 8) fail("Blank screenshot (" + colours + " colours): " + file);
+            if (image.getHeight() < MIN_HEIGHT) {
+                fail("Screenshot under " + MIN_HEIGHT + " px tall (" + image.getWidth() + "x" + image.getHeight() + "): " + file);
+            }
             screenshots.add(image);
             System.out.println(file + ": " + image.getWidth() + "x" + image.getHeight());
         }
