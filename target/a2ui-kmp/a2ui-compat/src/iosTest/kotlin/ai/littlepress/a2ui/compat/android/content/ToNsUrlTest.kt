@@ -20,7 +20,7 @@ class ToNsUrlTest {
 
     @Test
     fun notAUrlOnIos() {
-        for (url in listOf("http://exa mple.com", "https://example.com:notaport/")) {
+        for (url in listOf("http://exa mple.com", "https://example.com:notaport/", "https://example.com:80:90/", "https://2001:db8::7/")) {
             assertNull(toNsUrl(url), url)
         }
     }

@@ -1,7 +1,9 @@
 package ai.littlepress.a2ui.compat.android.content
 
+import ai.littlepress.a2ui.compat.android.net.Uri
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /** Desktop opens URLs with java.net.URI, which is stricter than Android's Uri.parse. */
@@ -40,11 +42,21 @@ class ToUriTest {
     }
 
     @Test
+    fun extraColonsFailWithActivityNotFoundException() {
+        for (url in listOf("https://example.com:80:90/", "https://2001:db8::7/")) {
+            assertFailsWith<ActivityNotFoundException>(url) {
+                Context().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }
+        }
+    }
+
+    @Test
     fun notAUrlOnDesktop() {
         for (url in listOf(
             "https://", "https:///path", "https://?q=1", "mailto:", "tel:",
             "http://exa mple.com", "https://example.com:notaport/", "https://dev_preview.example:80a/",
             "https://bücher.example:x/", "https://user@:80/", "https://[zz]/", "https://[::1/",
+            "https://example.com:80:90/", "https://2001:db8::7/", "https://dev_preview.example:80:90/",
         )) {
             assertNull(toUri(url), url)
         }

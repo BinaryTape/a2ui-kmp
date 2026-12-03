@@ -202,9 +202,9 @@ Our adapter code (`a2ui-compat`, in `target/a2ui-kmp`), which the overlays impor
 scripts generate or record, not edited by hand):
 
 - commonMain: 28 files, 2288 lines (+ 4 data files, 2272 lines)
-- desktopMain: 13 files, 285 lines
+- desktopMain: 13 files, 287 lines
 - iosMain: 14 files, 669 lines
-- total: 55 files, 3242 lines (+ 4 data files, 2272 lines)
+- total: 55 files, 3244 lines (+ 4 data files, 2272 lines)
 
 In the modules, besides overlays:
 
@@ -221,7 +221,7 @@ In the modules, besides overlays:
   pass, as do material3-a2ui's 36 and compose-ui-testing's 6 unit tests. As in alpha02, four
   material3-a2ui tests that press Android's back key are skipped, and four that use
   `StateRestorationTester` are excluded by name.
-- `a2ui-compat` tests on desktop (21) and the iOS simulator (20): which URLs `Context` opens (http,
+- `a2ui-compat` tests on desktop (22) and the iOS simulator (20): which URLs `Context` opens (http,
   https, mailto and tel in any case; not `file:`, `javascript:`, other schemes, URLs without a
   scheme or with control characters); the encoding of URLs (brackets in path, query and fragment,
   IPv6 hosts, non-breaking and ideographic spaces, Unicode controls, stray `%` and `#`, URLs already

@@ -9,7 +9,7 @@ internal actual fun openUrl(url: String) {
         "Opening URLs is not supported on this desktop"
     }
     // Desktop.browse passes uri.toString(), the string toUri parsed, to the platform: macOS's
-    // LaunchServices, xdg-open or gnome_url_show on Linux, ShellExecute on Windows.
+    // LaunchServices, xdg-open or gnome_url_show on Linux, the system's default browser on Windows.
     Desktop.getDesktop().browse(requireNotNull(toUri(url)) { "Not a URL: $url" })
 }
 
@@ -42,8 +42,10 @@ internal fun toUri(url: String): URI? {
     if (uri.host == null) {
         val hostAndPort = encoded.substring(authority.first, authority.last + 1).substringAfterLast('@')
         if (hostAndPort.isEmpty() || hostAndPort.startsWith("[")) return null
-        val port = hostAndPort.substringAfterLast(':', "")
-        if (!port.all { it in '0'..'9' } || hostAndPort.substringBeforeLast(':').isEmpty()) return null
+        // Bracketed IPv6 hosts are parsed by java.net.URI itself, so here the first ':' ends the host:
+        // "example.com:80:90" and an unbracketed "2001:db8::7" are not URLs.
+        val port = hostAndPort.substringAfter(':', "")
+        if (!port.all { it in '0'..'9' } || hostAndPort.substringBefore(':').isEmpty()) return null
     }
     return uri
 }
