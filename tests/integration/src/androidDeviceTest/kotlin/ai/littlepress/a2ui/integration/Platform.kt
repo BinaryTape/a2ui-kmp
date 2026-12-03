@@ -48,3 +48,5 @@ actual fun basicFunctions(): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1
     androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
     )
+
+actual fun knownDefaultOpenerDifferences(): Map<String, String> = emptyMap()

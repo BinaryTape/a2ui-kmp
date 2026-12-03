@@ -48,3 +48,5 @@ actual fun knownCalendarDifferences(): Map<String, String> = emptyMap()
 
 // Functions needs an android.content.Context, which local unit tests do not have.
 actual fun basicFunctions(): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions? = null
+
+actual fun knownDefaultOpenerDifferences(): Map<String, String> = emptyMap()
