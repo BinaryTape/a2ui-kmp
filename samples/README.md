@@ -20,7 +20,7 @@ screen.
 processor), then one file per tab. `sample.custom`: `MyCatalog.kt` defines the components
 (`Panel`, `Heading`, `Note`, `Action`) and what the agent may set on them.
 
-The app uses `material3-a2ui`, so it needs Kotlin 2.4 and Compose Multiplatform 1.13.0-beta01. An
+The app uses `material3-a2ui`, so it needs Kotlin 2.4 and Compose Multiplatform 1.13. An
 app with only its own components needs only `compose-ui`, with Kotlin 2.3 and Compose Multiplatform
 1.12 (see the README's "Requirements").
 

@@ -47,3 +47,6 @@ actual fun knownCalendarDifferences(): Map<String, String> = emptyMap()
 
 actual fun basicFunctions(): androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions? =
     androidx.a2ui.compose.ui.catalog.A2uiBasicCatalogV1.Functions(ai.littlepress.a2ui.compat.android.content.Context())
+
+// a2ui-compat's Context refuses every URL A2UI does not allow the same way, before opening anything.
+actual fun knownDefaultOpenerDifferences(): Map<String, String> = mapOf("file:///etc/hosts" to "ActivityNotFoundException")

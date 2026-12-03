@@ -1,4 +1,4 @@
-// The KMP build of five of the AndroidX A2UI packages, from ../../source/a2ui as synced from AOSP
+// The KMP build of six of the AndroidX A2UI packages, from ../../source/a2ui as synced from AOSP
 // for desktop and iOS. The modules mirror upstream's layout (compose/compose-ui is
 // source/a2ui/compose/compose-ui). Each compiles the upstream sources plus its overlay-generated/ and
 // overlay-manual/ copies, which replace the upstream file at the same relative path, and src/, which
@@ -24,7 +24,7 @@ rootProject.name = "a2ui-kmp"
 include(":a2ui-compat")
 include(":a2ui-model")
 include(":a2ui-engine")
-for (module in listOf("compose-runtime", "compose-ui", "compose-ui-testing")) {
+for (module in listOf("compose-runtime", "compose-ui", "compose-ui-testing", "compose-ui-tooling-preview")) {
     include(":$module")
     project(":$module").projectDir = file("compose/$module")
 }

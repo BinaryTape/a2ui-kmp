@@ -26,7 +26,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = layout.LOCAL_REPO / "ai" / "littlepress" / "a2ui"
 README = ROOT / "README.md"
 START, END = "<!-- requirements:start (scripts/check-requirements.py) -->", "<!-- requirements:end -->"
-PACKAGES = ["a2ui-model", "a2ui-engine", "compose-runtime", "compose-ui", "compose-ui-testing", "material3-a2ui"]
+PACKAGES = ["a2ui-model", "a2ui-engine", "compose-runtime", "compose-ui", "compose-ui-testing", "compose-ui-tooling-preview", "material3-a2ui"]
 IOS = ["iosarm64", "iossimulatorarm64"]
 
 

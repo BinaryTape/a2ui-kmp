@@ -14,6 +14,7 @@ MODULES = {
     "compose-runtime": TARGET / "a2ui-kmp" / "compose" / "compose-runtime",
     "compose-ui": TARGET / "a2ui-kmp" / "compose" / "compose-ui",
     "compose-ui-testing": TARGET / "a2ui-kmp" / "compose" / "compose-ui-testing",
+    "compose-ui-tooling-preview": TARGET / "a2ui-kmp" / "compose" / "compose-ui-tooling-preview",
     "material3-a2ui": TARGET / "material3-a2ui-kmp",
 }
 COMPAT = MODULES["a2ui-compat"]

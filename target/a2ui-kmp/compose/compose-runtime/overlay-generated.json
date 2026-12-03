@@ -24,7 +24,7 @@
     ]
   },
   "androidx/a2ui/compose/runtime/A2uiProperty.kt": {
-    "upstreamSha256": "4cd942dfa35d5aae0b541776709c9891163eb0619ac6fa34715dc4de4406ad80",
+    "upstreamSha256": "99a2b78bfbf90d9357cf38b8bf6af102b3943eb87adc89b3de054cf9e459dc4c",
     "rules": [
       "platform-imports",
       "jvm-default-imports"

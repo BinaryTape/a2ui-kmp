@@ -5,11 +5,13 @@
 ```
 source/                         the AndroidX source snapshot
   UPSTREAM                      the AndroidX commit they come from
-  a2ui/                         a2ui-model, a2ui-engine, compose/compose-runtime, compose-ui, compose-ui-testing
+  a2ui/                         a2ui-model, a2ui-engine, compose/compose-runtime, compose-ui, compose-ui-testing,
+                                compose-ui-tooling-preview
   material3-a2ui/
 target/                         the Kotlin Multiplatform builds, and all our code
   a2ui-kmp/                     the build of source/a2ui, in the same layout
     a2ui-model/  a2ui-engine/  compose/compose-runtime/  compose/compose-ui/  compose/compose-ui-testing/
+    compose/compose-ui-tooling-preview/
     a2ui-compat/                our equivalents of the JDK and Android APIs the sources use
   material3-a2ui-kmp/           the build of source/material3-a2ui, which needs newer Kotlin and
                                 Compose; it uses the other packages as a2ui-kmp publishes them
@@ -69,7 +71,7 @@ scripts/verify.sh                                                               
 It publishes `target/a2ui-kmp` and then `target/material3-a2ui-kmp` to `build/repo`, checks that the
 artifacts require what README's "Requirements" table says (`scripts/check-requirements.py`), runs
 upstream's tests on desktop and ours on the iOS simulator, runs `tests/integration` twice
-(`minimum`: the five packages with the Kotlin they require; `all`: every package) on desktop, the
+(`minimum`: the six packages with the Kotlin they require; `all`: every package) on desktop, the
 Android host, the iOS simulator and, if one is connected, an Android device or emulator, and builds
 and starts the sample app on desktop and the iOS simulator (`scripts/verify-samples.sh`). Each phase
 also runs on its own, after `publish`: `scripts/verify.sh integration`, for example.
